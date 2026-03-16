@@ -1,0 +1,137 @@
+<section class="ba-vision-hero--{{ section.id }}"
+  style="
+    --ba-c1: {{ section.settings.c1 }};
+    --ba-c2: {{ section.settings.c2 }};
+    --ba-c3: {{ section.settings.c3 }};
+    --ba-ov: {{ section.settings.overlay_opacity }};
+    --ba-radius: {{ section.settings.radius }}px;
+  ">
+  <style>
+    .ba-vision-hero--{{ section.id }}{
+      position:relative; display:flex; align-items:center; justify-content:center;
+      min-height:60vh; padding:clamp(40px,6vw,96px); text-align:center; color:#fff; overflow:hidden;
+      border-radius:var(--ba-radius);
+      box-shadow:0 14px 36px rgba(0,0,0,.18);
+      background:
+        {% if section.settings.bg_mode == 'gradient' %}
+          linear-gradient(135deg, color-mix(in srgb, var(--ba-c1) 22%, transparent),
+                                   color-mix(in srgb, var(--ba-c2) 22%, transparent)),
+          radial-gradient(1200px 600px at 15% 0%, color-mix(in srgb, var(--ba-c1) 28%, transparent) 0%, transparent 60%),
+          radial-gradient(1200px 600px at 85% 100%, color-mix(in srgb, var(--ba-c3) 26%, transparent) 0%, transparent 60%),
+          #101018;
+        {% else %}
+          #101018;
+        {% endif %}
+    }
+    .ba-vision-hero--{{ section.id }} .bg{position:absolute; inset:0; z-index:0}
+    .ba-vision-hero--{{ section.id }} .bg img{width:100%; height:100%; object-fit:cover; display:block}
+    /* Overlay über Bild – per Regler steuerbar */
+    .ba-vision-hero--{{ section.id }}::before{
+      content:""; position:absolute; inset:0; z-index:1;
+      background:
+        radial-gradient(1200px 600px at 15% 0%, color-mix(in srgb, var(--ba-c1) 28%, transparent) 0%, transparent 60%),
+        radial-gradient(1200px 600px at 85% 100%, color-mix(in srgb, var(--ba-c3) 26%, transparent) 0%, transparent 60%),
+        linear-gradient(135deg, rgba(16,16,24, calc(var(--ba-ov)/100)), rgba(16,16,24, calc(var(--ba-ov)/100)));
+      mix-blend-mode:multiply;
+      {% if section.settings.bg_mode == 'gradient' %} display:none; {% endif %}
+    }
+    .ba-vision-hero--{{ section.id }} .content{position:relative; z-index:2; max-width:1100px; margin:auto}
+    .ba-vision-hero--{{ section.id }} .tag{font-size:.85rem; letter-spacing:.12em; text-transform:uppercase; opacity:.9; margin-bottom:.35rem}
+    .ba-vision-hero--{{ section.id }} h2{margin:.1rem 0 .6rem; font-size:clamp(34px,5.2vw,68px); line-height:1.15; font-weight:700}
+    .ba-vision-hero--{{ section.id }} .sub{font-size:clamp(18px,2.4vw,24px); margin:0 0 14px; opacity:.95}
+    .ba-vision-hero--{{ section.id }} .rte{max-width:820px; margin:0 auto; font-size:clamp(15px,2.2vw,18px); opacity:.96}
+    .ba-vision-hero--{{ section.id }} ul{list-style:none; padding:0; margin:10px auto 0; max-width:760px}
+    .ba-vision-hero--{{ section.id }} li{margin:.25rem 0}
+    .ba-vision-hero--{{ section.id }} blockquote{
+      margin:18px auto 0; max-width:760px; font-style:italic; opacity:.98;
+      border-left:3px solid var(--ba-c2); padding:10px 14px; border-radius:10px;
+      background:rgba(255,255,255,.06)
+    }
+    .ba-vision-hero--{{ section.id }} .actions{margin-top:22px; display:flex; gap:12px; flex-wrap:wrap; justify-content:center}
+    .ba-vision-hero--{{ section.id }} .btn{padding:14px 26px; border-radius:999px; text-decoration:none; font-weight:700; font-size:16px; transition:.25s}
+    .ba-vision-hero--{{ section.id }} .btn-primary{
+      background:linear-gradient(135deg, var(--ba-c2), color-mix(in srgb, var(--ba-c2) 70%, #9D4EDD));
+      color:#fff; box-shadow:0 8px 24px rgba(123,44,191,.35)
+    }
+    .ba-vision-hero--{{ section.id }} .btn-primary:hover{filter:brightness(1.08); transform:translateY(-1px)}
+    .ba-vision-hero--{{ section.id }} .btn-ghost{border:2px solid rgba(255,255,255,.85); color:#fff; background:transparent}
+    .ba-vision-hero--{{ section.id }} .portrait{margin-top:24px; display:inline-grid; place-items:center}
+    .ba-vision-hero--{{ section.id }} .portrait img{width:min(320px,42vw); height:auto; border-radius:22px; box-shadow:0 14px 36px rgba(0,0,0,.28)}
+  </style>
+
+  {% if section.settings.bg_mode == 'image' %}
+    <div class="bg">
+      {% if section.settings.bg_image != blank %}
+        <img src="{{ section.settings.bg_image | img_url: '2000x' }}" alt="{{ section.settings.bg_alt | escape }}">
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <div class="content">
+    {% if section.settings.tag != blank %}<div class="tag">{{ section.settings.tag }}</div>{% endif %}
+    <h2>{{ section.settings.heading }}</h2>
+    {% if section.settings.subheading != blank %}<div class="sub">{{ section.settings.subheading }}</div>{% endif %}
+
+    <div class="rte">
+      <p>Musik ist für uns mehr als Klang. Sie ist <strong>Zeitmaschine und Gefühlsspeicher</strong>. Ein Refrain kann uns in einen Sommer zurückwerfen, eine Zeile an einen Menschen binden.</p>
+      <p>Unsere Vision ist, diese Momente <strong>bewusst zu erschaffen</strong>: Aus deiner Geschichte entsteht ein Lied, das du fühlen und teilen kannst – <strong>persönlich, hochwertig, zeitlos</strong>.</p>
+      <ul>
+        <li><strong>Echtheit:</strong> Deine Worte, dein Ton – kein Muster.</li>
+        <li><strong>Studioqualität:</strong> Komposition &amp; Produktion auf Profi-Niveau.</li>
+        <li><strong>Sorgfalt:</strong> Wir machen deine Idee zu <em>singbarem Text</em> – mit moderner Technik.</li>
+      </ul>
+    </div>
+
+    {% if section.settings.quote != blank %}<blockquote>“{{ section.settings.quote }}”</blockquote>{% endif %}
+
+    <div class="actions">
+      {% if section.settings.cta_label != blank and section.settings.cta_link != blank %}
+        <a class="btn btn-primary" href="{{ section.settings.cta_link }}">{{ section.settings.cta_label }}</a>
+      {% endif %}
+      {% if section.settings.cta2_label != blank and section.settings.cta2_link != blank %}
+        <a class="btn btn-ghost" href="{{ section.settings.cta2_link }}">{{ section.settings.cta2_label }}</a>
+      {% endif %}
+    </div>
+
+    {% if section.settings.portrait != blank %}
+      <div class="portrait">
+        <img src="{{ section.settings.portrait | img_url: '800x' }}" alt="{{ section.settings.portrait_alt | escape }}">
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Vision – Deluxe",
+  "settings": [
+    { "type": "select", "id": "bg_mode", "label": "Hintergrundmodus", "default": "image",
+      "options": [
+        { "value": "image", "label": "Bild + Overlay" },
+        { "value": "gradient", "label": "Weicher Verlauf (ohne Bild)" }
+      ]},
+    { "type": "image_picker", "id": "bg_image", "label": "Hintergrundbild (für 'Bild + Overlay')" },
+    { "type": "text", "id": "bg_alt", "label": "Alt-Text Hintergrund", "default": "Hintergrund" },
+
+    { "type": "color", "id": "c1", "label": "Farbe 1 (Rosa)", "default": "#ff6ec7" },
+    { "type": "color", "id": "c2", "label": "Farbe 2 (Violett)", "default": "#7B2CBF" },
+    { "type": "color", "id": "c3", "label": "Farbe 3 (Türkis)", "default": "#00B4D8" },
+    { "type": "range", "id": "overlay_opacity", "label": "Overlay-Deckkraft (Bildmodus)", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 55 },
+    { "type": "range", "id": "radius", "label": "Eckenradius", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 26 },
+
+    { "type": "text", "id": "tag", "label": "Eyebrow/Tag (optional)", "default": "Unsere Vision" },
+    { "type": "text", "id": "heading", "label": "Überschrift", "default": "Warum wir das machen" },
+    { "type": "text", "id": "subheading", "label": "Unterzeile", "default": "Musik, die verbindet. Erinnerungen, die bleiben." },
+    { "type": "text", "id": "quote", "label": "Zitat (optional)", "default": "Ein Lied kann bewahren, was Worte allein nicht halten." },
+
+    { "type": "url", "id": "cta_link", "label": "CTA Link (optional)" },
+    { "type": "text", "id": "cta_label", "label": "CTA Text (optional)", "default": "Jetzt personalisieren" },
+    { "type": "url", "id": "cta2_link", "label": "Zweiter Link (optional)" },
+    { "type": "text", "id": "cta2_label", "label": "Zweiter CTA Text (optional)", "default": "Mehr erfahren" },
+
+    { "type": "image_picker", "id": "portrait", "label": "Zusatz-Foto unter dem Text (optional)" },
+    { "type": "text", "id": "portrait_alt", "label": "Alt-Text Foto", "default": "Foto" }
+  ],
+  "presets": [{ "name": "Vision – Deluxe" }]
+}
+{% endschema %}

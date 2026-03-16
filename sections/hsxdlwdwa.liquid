@@ -1,0 +1,350 @@
+{% comment %}
+  Section: Beschwerde / Reklamation (Shopify-konform, Premium-Stil)
+  - Farben: Hellviolett/Hellblau/Hellrosa (editierbar)
+  - Formular: form 'contact' (Shopify-Standard, E-Mail-Benachrichtigung)
+  - Alle Texte/Labels editierbar, keine leeren Defaults
+  - Optionale 3 Info-Kästchen oben (Schritte/Hinweise)
+  - Extra-Felder werden als contact[XYZ] mitgeschickt
+{% endcomment %}
+
+<section class="cp"
+  style="
+    --cp-bg1: {{ section.settings.bg_from }};
+    --cp-bg2: {{ section.settings.bg_mid }};
+    --cp-bg3: {{ section.settings.bg_to }};
+    --cp-text: {{ section.settings.text_color }};
+    --cp-muted: {{ section.settings.muted_color }};
+    --cp-accent: {{ section.settings.accent }};
+    --cp-card: {{ section.settings.card_bg }};
+    --cp-radius: 20px;
+    --cp-gap: 16px;
+    --cp-outline: color-mix(in oklab, var(--cp-accent) 12%, #e9e9f6);
+    --cp-shadow: 0 16px 40px rgba(37,40,85,.08);
+  "
+>
+  <div class="cp__wrap">
+    <!-- HERO -->
+    <header class="cp__hero">
+      {% if section.settings.eyebrow != blank %}<span class="cp__eyebrow">{{ section.settings.eyebrow }}</span>{% endif %}
+      <h1 class="cp__title">{{ section.settings.title }}</h1>
+      {% if section.settings.subtitle != blank %}<p class="cp__subtitle">{{ section.settings.subtitle }}</p>{% endif %}
+    </header>
+
+    <!-- OBERE KÄSTCHEN (optional, bis zu 3) -->
+    {% assign info_cards = section.blocks | where: 'type', 'info' %}
+    {% if info_cards.size > 0 %}
+      <div class="cp-intro">
+        <div class="cp-intro__grid">
+          {% for block in info_cards limit: 3 %}
+            {% assign bg_url = '' %}
+            {% if block.settings.bg_image != blank %}
+              {% assign bg_url = block.settings.bg_image | image_url: width: 1200 %}
+            {% endif %}
+            <article class="cp-card"
+              style="
+                --card-url: {% if bg_url != '' %}url('{{ bg_url }}'){% else %}none{% endif %};
+                --card-opa: {{ block.settings.bg_opacity | default: 10 }}%;
+              "
+              {{ block.shopify_attributes }}
+            >
+              {% if block.settings.kicker != blank %}<span class="cp-card__kicker">{{ block.settings.kicker }}</span>{% endif %}
+              <h3 class="cp-card__title">{{ block.settings.title }}</h3>
+              {% if block.settings.text != blank %}<p class="cp-card__text">{{ block.settings.text }}</p>{% endif %}
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- HAUPTBEREICH: Formular links, Hinweise/FAQ rechts -->
+    <div class="cp__panel">
+      <!-- FORMULAR -->
+      <div class="cp__left">
+        <div class="cp-form">
+          {% if section.settings.form_title != blank %}<h2 class="cp__h2">{{ section.settings.form_title }}</h2>{% endif %}
+
+          {% if form.posted_successfully? %}
+            <div class="cp-alert cp-alert--success">
+              <p>{{ section.settings.success_text }}</p>
+            </div>
+          {% endif %}
+          {% if form.errors %}
+            <div class="cp-alert cp-alert--error">
+              <ul>
+                {% for field in form.errors %}
+                  <li>{{ form.errors.translated_fields[field] | default: field | capitalize }} – {{ form.errors.messages[field] }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          {% form 'contact', id: 'complaint-form' %}
+            <div class="cp-grid">
+              <!-- Name -->
+              <div class="cp-field">
+                <label class="cp-label" for="cp-name">{{ section.settings.label_name }}</label>
+                <input id="cp-name" class="cp-input" type="text" name="contact[Name]" value="{{ form.contact.Name | default: customer.name }}" required>
+              </div>
+
+              <!-- E-Mail -->
+              <div class="cp-field">
+                <label class="cp-label" for="cp-email">{{ section.settings.label_email }}</label>
+                <input id="cp-email" class="cp-input" type="email" name="contact[email]" value="{{ form.email | default: customer.email }}" required>
+              </div>
+
+              <!-- Bestellnummer -->
+              <div class="cp-field">
+                <label class="cp-label" for="cp-order">{{ section.settings.label_order }}</label>
+                <input id="cp-order" class="cp-input" type="text" name="contact[Bestellnummer]" placeholder="{{ section.settings.placeholder_order }}">
+              </div>
+
+              <!-- Produkt -->
+              <div class="cp-field">
+                <label class="cp-label" for="cp-product">{{ section.settings.label_product }}</label>
+                <input id="cp-product" class="cp-input" type="text" name="contact[Produkt]" placeholder="{{ section.settings.placeholder_product }}">
+              </div>
+
+              <!-- Kategorie -->
+              <div class="cp-field">
+                <label class="cp-label" for="cp-category">{{ section.settings.label_category }}</label>
+                <select id="cp-category" class="cp-input" name="contact[Kategorie]">
+                  <option value="">{{ section.settings.placeholder_category }}</option>
+                  <option>Qualität / Mix</option>
+                  <option>Gesang / Performance</option>
+                  <option>Text / Inhalt</option>
+                  <option>Lieferung / Termin</option>
+                  <option>Sonstiges</option>
+                </select>
+              </div>
+
+              <!-- Dringlichkeit -->
+              <div class="cp-field">
+                <label class="cp-label" for="cp-priority">{{ section.settings.label_priority }}</label>
+                <select id="cp-priority" class="cp-input" name="contact[Dringlichkeit]">
+                  <option value="Normal">Normal</option>
+                  <option value="Hoch">Hoch</option>
+                  <option value="Sehr hoch">Sehr hoch</option>
+                </select>
+              </div>
+
+              <!-- Referenz-Link -->
+              <div class="cp-field cp-field--full">
+                <label class="cp-label" for="cp-ref">{{ section.settings.label_ref }}</label>
+                <input id="cp-ref" class="cp-input" type="url" name="contact[Referenz-Link]" placeholder="{{ section.settings.placeholder_ref }}">
+                <p class="cp-help">{{ section.settings.help_ref }}</p>
+              </div>
+
+              <!-- Nachricht -->
+              <div class="cp-field cp-field--full">
+                <label class="cp-label" for="cp-message">{{ section.settings.label_message }}</label>
+                <textarea id="cp-message" class="cp-input cp-textarea" name="contact[Nachricht]" rows="6" placeholder="{{ section.settings.placeholder_message }}" required></textarea>
+              </div>
+
+              <!-- Einwilligung -->
+              {% if section.settings.show_consent %}
+                <div class="cp-field cp-field--full">
+                  <label class="cp-check">
+                    <input type="checkbox" required>
+                    <span>{{ section.settings.consent_text }}</span>
+                  </label>
+                </div>
+              {% endif %}
+            </div>
+
+            <button class="cp-btn" type="submit">
+              <span>{{ section.settings.btn_text }}</span>
+            </button>
+            {% if section.settings.trust_badge != blank %}<p class="cp-trust">{{ section.settings.trust_badge }}</p>{% endif %}
+          {% endform %}
+        </div>
+      </div>
+
+      <!-- RECHTS: Hinweise / FAQ / Bild -->
+      <div class="cp__right">
+        {% if section.settings.side_title != blank or section.settings.side_text != blank %}
+          <aside class="cp-side">
+            {% if section.settings.side_title != blank %}<h3 class="cp-side__title">{{ section.settings.side_title }}</h3>{% endif %}
+            {% if section.settings.side_text != blank %}<div class="cp-side__text rte">{{ section.settings.side_text }}</div>{% endif %}
+          </aside>
+        {% endif %}
+
+        {% if section.settings.side_image != blank %}
+          <figure class="cp-thumb">
+            <img src="{{ section.settings.side_image | image_url: width: 1600 }}" alt="{{ section.settings.side_image_alt | escape }}" loading="lazy">
+          </figure>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .cp{
+      color:var(--cp-text);
+      background:
+        radial-gradient(900px 520px at 12% -10%, color-mix(in oklab, var(--cp-bg2) 34%, #fff) 0%, transparent 62%),
+        radial-gradient(900px 520px at 88% 0%,  color-mix(in oklab, var(--cp-bg3) 34%, #fff) 0%, transparent 62%),
+        linear-gradient(180deg, var(--cp-bg1), var(--cp-bg2) 44%, var(--cp-bg3));
+      padding: clamp(48px, 6vw, 92px) 0;
+    }
+    .cp__wrap{ width:min(1160px, 92%); margin:0 auto; }
+
+    /* Hero */
+    .cp__eyebrow{ display:block; text-align:center; font-weight:800; letter-spacing:.14em; text-transform:uppercase; opacity:.72; margin-bottom:8px; }
+    .cp__title{ text-align:center; font-weight:900; font-size:clamp(36px, 6vw, 64px); line-height:1.04; letter-spacing:-.01em; margin:0 0 6px; }
+    .cp__subtitle{ text-align:center; font-size:clamp(16px, 2.2vw, 20px); opacity:.86; margin:0 0 20px; }
+
+    /* Intro Cards */
+    .cp-intro{ margin: 8px 0 18px; }
+    .cp-intro__grid{ display:grid; gap:var(--cp-gap); grid-template-columns: 1fr; }
+    @media (min-width: 880px){ .cp-intro__grid{ grid-template-columns: repeat(3, 1fr); } }
+    .cp-card{
+      position:relative; overflow:hidden; border-radius:var(--cp-radius); padding:18px;
+      background:#fff; border:1px solid var(--cp-outline); box-shadow:var(--cp-shadow); isolation:isolate;
+    }
+    .cp-card::before{
+      content:""; position:absolute; inset:0; z-index:-1;
+      background-image: var(--card-url); background-size: cover; background-position: center;
+      opacity: calc(var(--card-opa) / 100); filter: saturate(.9) contrast(.95);
+    }
+    .cp-card__kicker{ display:inline-block; font-weight:800; letter-spacing:.08em; text-transform:uppercase; opacity:.65; margin-bottom:6px; }
+    .cp-card__title{ margin:0 0 6px; font-weight:900; font-size:1.08rem; }
+    .cp-card__text{ margin:0; color:var(--cp-muted); }
+
+    /* Panel */
+    .cp__panel{ display:grid; gap:22px; margin-top:22px; grid-template-columns: 1fr; }
+    @media (min-width: 980px){ .cp__panel{ grid-template-columns: 1.04fr .96fr; align-items:start; gap:26px; } }
+
+    /* Form */
+    .cp-form{
+      background:#fff; padding:24px 22px; border-radius:var(--cp-radius);
+      border:1px solid color-mix(in oklab, var(--cp-accent) 16%, #e6e6ef);
+      box-shadow: 0 18px 44px rgba(37,40,85,.10);
+    }
+    .cp__h2{ margin:0 0 10px; font-weight:900; letter-spacing:-.01em; }
+    .cp-grid{ display:grid; gap:16px; grid-template-columns: 1fr; }
+    @media (min-width: 700px){ .cp-grid{ grid-template-columns: 1fr 1fr; } }
+    .cp-field--full{ grid-column: 1 / -1; }
+
+    .cp-label{ display:block; font-weight:800; margin:6px 0 6px; }
+    .cp-input{
+      width:100%; border-radius:12px; padding:13px 14px; background:#fff;
+      border:1px solid color-mix(in oklab, var(--cp-accent) 18%, #cfd3f3);
+      outline:none; transition: border-color .2s, box-shadow .2s, background-color .2s;
+    }
+    .cp-input:focus{
+      border-color: color-mix(in oklab, var(--cp-accent) 80%, #8fb6ff);
+      box-shadow: 0 0 0 4px color-mix(in oklab, var(--cp-accent) 22%, transparent);
+      background: #fff;
+    }
+    .cp-textarea{ min-height:150px; resize:vertical; }
+
+    .cp-check{ display:flex; gap:10px; align-items:flex-start; }
+    .cp-check input{ margin-top:3px; }
+
+    .cp-btn{
+      width:100%; margin-top:8px; border:0; cursor:pointer; font-weight:900;
+      padding:15px 18px; border-radius:14px; color:#fff;
+      background:
+        radial-gradient(120% 100% at 0% 0%, color-mix(in oklab, var(--cp-accent) 94%, #fff) 0%, transparent 60%),
+        linear-gradient(90deg, color-mix(in oklab, var(--cp-accent) 86%, #aab8ff), var(--cp-bg3));
+      box-shadow: 0 18px 40px color-mix(in oklab, var(--cp-accent) 24%, transparent);
+      transition: transform .06s ease, box-shadow .2s ease, filter .2s ease;
+    }
+    .cp-btn:hover{ filter:brightness(1.03); box-shadow: 0 22px 46px color-mix(in oklab, var(--cp-accent) 28%, transparent); }
+    .cp-btn:active{ transform: translateY(1px); }
+
+    .cp-trust{
+      text-align:center; font-weight:800; margin-top:10px;
+      background: linear-gradient(90deg, color-mix(in oklab, var(--cp-accent) 40%, #6fb7ff), var(--cp-bg2));
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+
+    .cp-alert{ padding:12px 14px; border-radius:12px; margin-bottom:12px; font-weight:600; }
+    .cp-alert--success{ background:#f3fff6; border:1px solid #c6f3d0; }
+    .cp-alert--error{ background:#fff3f3; border:1px solid #ffd2d2; }
+
+    /* Right side */
+    .cp-side{
+      background:#fff; padding:18px; border-radius:16px;
+      border:1px solid var(--cp-outline); box-shadow:var(--cp-shadow); margin-bottom:14px;
+    }
+    .cp-side__title{ margin:0 0 8px; font-weight:900; font-size:1.08rem; }
+    .cp-side__text p{ margin:0 0 .6em; }
+    .cp-thumb{
+      border-radius:18px; overflow:hidden;
+      border:1px solid var(--cp-outline); background:#fff; box-shadow:var(--cp-shadow);
+    }
+    .cp-thumb img{ width:100%; height:auto; display:block; object-fit:cover; }
+  </style>
+</section>
+
+{% schema %}
+{
+  "name": "Beschwerde / Reklamation",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Wir helfen dir" },
+    { "type": "text", "id": "title", "label": "Titel", "default": "Beschwerde einreichen" },
+    { "type": "text", "id": "subtitle", "label": "Untertitel", "default": "Wenn etwas am Song nicht passt, lösen wir das schnell & professionell." },
+
+    { "type": "text", "id": "form_title", "label": "Formular-Titel", "default": "Deine Angaben" },
+    { "type": "text", "id": "label_name", "label": "Label: Name", "default": "Name" },
+    { "type": "text", "id": "label_email", "label": "Label: E-Mail", "default": "E-Mail" },
+    { "type": "text", "id": "label_order", "label": "Label: Bestellnummer", "default": "Bestellnummer" },
+    { "type": "text", "id": "placeholder_order", "label": "Platzhalter: Bestellnummer", "default": "#12345" },
+    { "type": "text", "id": "label_product", "label": "Label: Produkt", "default": "Produkt" },
+    { "type": "text", "id": "placeholder_product", "label": "Platzhalter: Produkt", "default": "z. B. Persönlicher Song" },
+    { "type": "text", "id": "label_category", "label": "Label: Kategorie", "default": "Kategorie" },
+    { "type": "text", "id": "placeholder_category", "label": "Platzhalter: Kategorie", "default": "Bitte wählen" },
+    { "type": "text", "id": "label_priority", "label": "Label: Dringlichkeit", "default": "Dringlichkeit" },
+    { "type": "text", "id": "label_ref", "label": "Label: Referenz-Link", "default": "Referenz-Link (optional)" },
+    { "type": "text", "id": "placeholder_ref", "label": "Platzhalter: Referenz-Link", "default": "https://drive.google.com/…" },
+    { "type": "text", "id": "help_ref", "label": "Hinweistext: Referenz", "default": "Füge einen Link zu Dateien, Beispielen oder Notizen hinzu." },
+    { "type": "text", "id": "label_message", "label": "Label: Nachricht", "default": "Nachricht" },
+    { "type": "text", "id": "placeholder_message", "label": "Platzhalter: Nachricht", "default": "Beschreibe bitte kurz dein Anliegen …" },
+
+    { "type": "checkbox", "id": "show_consent", "label": "DSGVO-Checkbox zeigen", "default": true },
+    { "type": "richtext", "id": "consent_text", "label": "DSGVO-Hinweis", "default": "<p>Ich stimme der Verarbeitung meiner Daten gem&auml;&szlig; Datenschutzerkl&auml;rung zu.</p>" },
+
+    { "type": "text", "id": "btn_text", "label": "Button-Text", "default": "Beschwerde senden" },
+    { "type": "text", "id": "trust_badge", "label": "Trust-Badge", "default": "Wir melden uns innerhalb von 24–48h" },
+    { "type": "text", "id": "success_text", "label": "Erfolgstext", "default": "Danke! Deine Nachricht wurde gesendet." },
+
+    { "type": "text", "id": "side_title", "label": "Seite rechts: Titel", "default": "So geht es weiter" },
+    { "type": "richtext", "id": "side_text", "label": "Seite rechts: Text", "default": "<p>Wir pr&uuml;fen dein Anliegen sorgf&auml;ltig. Je genauer deine Angaben sind, desto schneller finden wir die beste L&ouml;sung. Du kannst hier auch Wunschbeispiele verlinken.</p><p><strong>Tipp:</strong> Bestellnummer und Produktname helfen uns, deine Anfrage sofort zuzuordnen.</p>" },
+    { "type": "image_picker", "id": "side_image", "label": "Seite rechts: Bild (optional)" },
+    { "type": "text", "id": "side_image_alt", "label": "Alt-Text Seite rechts: Bild", "default": "Service" },
+
+    { "type": "color", "id": "bg_from", "label": "Hintergrund Hellblau", "default": "#F2F7FF" },
+    { "type": "color", "id": "bg_mid", "label": "Hintergrund Hellviolett", "default": "#F2EAFF" },
+    { "type": "color", "id": "bg_to", "label": "Hintergrund Hellrosa", "default": "#FFEFF6" },
+    { "type": "color", "id": "accent", "label": "Akzentfarbe", "default": "#6E7BFF" },
+    { "type": "color", "id": "card_bg", "label": "Kartenhintergrund", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Textfarbe", "default": "#0F1225" },
+    { "type": "color", "id": "muted_color", "label": "Sekundärtext", "default": "#6D7290" }
+  ],
+  "blocks": [
+    {
+      "type": "info",
+      "name": "Info-Kästchen",
+      "limit": 3,
+      "settings": [
+        { "type": "text", "id": "kicker", "label": "Kleine Zeile", "default": "Schnell & einfach" },
+        { "type": "text", "id": "title", "label": "Titel", "default": "So funktioniert’s" },
+        { "type": "text", "id": "text", "label": "Kurztext", "default": "F&uuml;lle das Formular aus, wir melden uns z&uuml;gig zur&uuml;ck." },
+        { "type": "image_picker", "id": "bg_image", "label": "Hintergrundbild (optional)" },
+        { "type": "range", "id": "bg_opacity", "label": "Bild-Deckkraft (%)", "min": 0, "max": 100, "step": 1, "default": 10 }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Beschwerde / Reklamation",
+      "blocks": [
+        { "type": "info", "settings": { "kicker": "Hinweis", "title": "Bestellnummer bereit", "text": "Mit Bestellnummer k&ouml;nnen wir dir am schnellsten helfen.", "bg_opacity": 8 } },
+        { "type": "info", "settings": { "kicker": "Tipp", "title": "Beispiele verlinken", "text": "Sende uns Links zu Referenzen oder Stellen im Song.", "bg_opacity": 8 } },
+        { "type": "info", "settings": { "kicker": "Support", "title": "Antwortzeit", "text": "Wir melden uns i. d. R. in 24–48h.", "bg_opacity": 8 } }
+      ]
+    }
+  ]
+}
+{% endschema %}

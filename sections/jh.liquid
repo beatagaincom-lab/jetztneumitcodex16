@@ -1,0 +1,272 @@
+{% comment %}
+  Section: bernard — Worldclass Premium
+  - Pastell (Hellblau, Hellviolett, Hellrosa)
+  - Links: quadratisches Cover + 16:9 + Beschreibung
+  - Rechts: Formular + skalierbares Foto unten
+  - Voll editierbar & Shopify-konform
+{% endcomment %}
+
+<section class="bernard"
+  style="
+    --bernard-bg1: {{ section.settings.bg_from }};
+    --bernard-bg2: {{ section.settings.bg_mid }};
+    --bernard-bg3: {{ section.settings.bg_to }};
+    --bernard-txt: {{ section.settings.text_color }};
+    --bernard-muted: {{ section.settings.muted_color }};
+    --bernard-accent: {{ section.settings.accent }};
+    --bernard-card: {{ section.settings.card_bg }};
+    --bernard-thumb-h: {{ section.settings.right_thumb_height }}px;
+  "
+>
+  <div class="bernard__wrap">
+    <!-- HERO -->
+    <header class="bernard__hero">
+      {% if section.settings.eyebrow != blank %}<span class="bernard__eyebrow">{{ section.settings.eyebrow }}</span>{% endif %}
+      <h1 class="bernard__title">{{ section.settings.title }}</h1>
+      {% if section.settings.subtitle != blank %}<p class="bernard__subtitle">{{ section.settings.subtitle }}</p>{% endif %}
+    </header>
+
+    <!-- BENEFITS -->
+    <div class="bernard__benefits">
+      {% if section.settings.benefits_title != blank %}<h2 class="bernard__h2">{{ section.settings.benefits_title }}</h2>{% endif %}
+      <div class="bernard__grid">
+        {% for block in section.blocks %}
+          {% if block.type == 'benefit' %}
+            <article class="bernard-card">
+              {% if block.settings.icon_image != blank %}
+                <div class="bernard-card__icon">
+                  <img src="{{ block.settings.icon_image | image_url: width: 88 }}" alt="{{ block.settings.title | escape }}" loading="lazy" width="44" height="44">
+                </div>
+              {% endif %}
+              <h3 class="bernard-card__title">{{ block.settings.title }}</h3>
+              <p class="bernard-card__text">{{ block.settings.text }}</p>
+            </article>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- 2-SPALTIGES PANEL -->
+    <div class="bernard__panel">
+      <!-- LINKS -->
+      <div class="bernard__left">
+        {% if section.settings.media_image != blank %}
+          <figure class="bernard-media bernard-media--square">
+            <img src="{{ section.settings.media_image | image_url: width: 1400 }}" alt="{{ section.settings.media_alt | escape }}" loading="lazy">
+          </figure>
+        {% endif %}
+
+        {% if section.settings.secondary_image != blank %}
+          <figure class="bernard-media bernard-media--rect">
+            <img src="{{ section.settings.secondary_image | image_url: width: 1400 }}" alt="{{ section.settings.secondary_alt | escape }}" loading="lazy">
+          </figure>
+        {% endif %}
+
+        {% if section.settings.left_desc_title != blank or section.settings.left_desc != blank %}
+          <div class="bernard-desc">
+            {% if section.settings.left_desc_title != blank %}<h3 class="bernard-desc__title">{{ section.settings.left_desc_title }}</h3>{% endif %}
+            {% if section.settings.left_desc != blank %}<div class="bernard-desc__body rte">{{ section.settings.left_desc }}</div>{% endif %}
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- RECHTS -->
+      <div class="bernard__right">
+        <div class="bernard-form">
+          <h3 class="bernard__h3">{{ section.settings.form_title }}</h3>
+          {% form 'product', product, id: 'bernard-product-form' %}
+            {% if product and product.has_only_default_variant == false %}
+              <label class="bernard-label" for="bernard-variant">{{ section.settings.label_variant }}</label>
+              <select id="bernard-variant" class="bernard-input" name="id">
+                {% for variant in product.variants %}
+                  {% if variant.available %}
+                    <option value="{{ variant.id }}">{{ variant.title }} — {{ variant.price | money }}</option>
+                  {% else %}
+                    <option value="{{ variant.id }}" disabled>{{ variant.title }} — {{ 'products.product.sold_out' | t }}</option>
+                  {% endif %}
+                {% endfor %}
+              </select>
+            {% elsif product %}
+              <input type="hidden" name="id" value="{{ product.variants.first.id }}">
+            {% endif %}
+
+            <label class="bernard-label" for="bernard-song">{{ section.settings.label_song_name }}</label>
+            <input id="bernard-song" class="bernard-input" type="text" name="properties[Songname]" placeholder="{{ section.settings.placeholder_song_name }}" {% if section.settings.song_required %}required{% endif %}>
+
+            <label class="bernard-label" for="bernard-link">{{ section.settings.label_song_link }}</label>
+            <input id="bernard-link" class="bernard-input" type="url" name="properties[Songlink]" placeholder="{{ section.settings.placeholder_song_link }}">
+
+            <label class="bernard-label" for="bernard-wishes">{{ section.settings.label_wishes }}</label>
+            <textarea id="bernard-wishes" class="bernard-input bernard-textarea" name="properties[Wünsche]" rows="5" placeholder="{{ section.settings.placeholder_wishes }}"></textarea>
+
+            <label class="bernard-label" for="bernard-ref">{{ section.settings.label_ref }}</label>
+            <input id="bernard-ref" class="bernard-input" type="url" name="properties[Referenz-Link]" placeholder="{{ section.settings.placeholder_ref }}">
+
+            {% if section.settings.show_consent %}
+              <label class="bernard-check"><input type="checkbox" name="properties[Einwilligung]" required> <span>{{ section.settings.consent_text }}</span></label>
+            {% endif %}
+
+            <button class="bernard-btn" type="submit" name="add"><span>{{ section.settings.btn_text }}</span></button>
+          {% endform %}
+          {% if section.settings.trust_badge != blank %}<p class="bernard-trust">{{ section.settings.trust_badge }}</p>{% endif %}
+        </div>
+
+        {% if section.settings.show_right_thumb and section.settings.right_thumb_image != blank %}
+          <figure class="bernard-thumb">
+            <img src="{{ section.settings.right_thumb_image | image_url: width: 1600 }}" alt="{{ section.settings.right_thumb_alt | escape }}" loading="lazy">
+          </figure>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .bernard{
+      color:var(--bernard-txt);
+      background:
+        radial-gradient(900px 520px at 12% -10%, color-mix(in oklab, var(--bernard-bg2) 38%, #fff) 0%, transparent 62%),
+        radial-gradient(900px 520px at 88% 0%, color-mix(in oklab, var(--bernard-bg3) 38%, #fff) 0%, transparent 62%),
+        linear-gradient(180deg, var(--bernard-bg1), var(--bernard-bg2) 42%, var(--bernard-bg3));
+      padding: clamp(48px, 6vw, 92px) 0;
+    }
+    .bernard__wrap{ width:min(1200px, 92%); margin:0 auto; }
+
+    .bernard__eyebrow{ display:block; text-align:center; font-weight:800; letter-spacing:.14em; text-transform:uppercase; opacity:.72; }
+    .bernard__title{ text-align:center; font-weight:900; font-size:clamp(36px, 5.6vw, 72px); line-height:1.04; letter-spacing:-.02em; margin:.2em 0 .15em; }
+    .bernard__subtitle{ text-align:center; font-size:clamp(16px, 2.2vw, 22px); opacity:.88; }
+
+    .bernard__benefits{ margin-top:18px; }
+    .bernard__h2{ text-align:center; font-weight:900; margin:10px 0 16px; font-size: clamp(22px, 2.8vw, 30px); }
+    .bernard__grid{ display:grid; gap:18px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .bernard-card{ background: linear-gradient(180deg, color-mix(in oklab, var(--bernard-card) 96%, #fff 4%), #fff);
+      border:1px solid color-mix(in oklab, var(--bernard-accent) 16%, #eaeaf5);
+      border-radius:22px; padding:20px 18px;
+      box-shadow:0 18px 40px rgba(37,40,85,.08);
+      transition:transform .25s ease, box-shadow .25s ease;
+    }
+    .bernard-card:hover{ transform: translateY(-3px); box-shadow:0 24px 50px rgba(37,40,85,.12); }
+    .bernard-card__title{ margin:0 0 6px; font-weight:900; font-size:1.12rem; }
+    .bernard-card__text{ margin:0; color: var(--bernard-muted); }
+    .bernard-card__icon{ width:44px; height:44px; display:grid; place-items:center; margin-bottom:10px; }
+
+    .bernard__panel{ display:grid; gap:24px; margin-top:28px; grid-template-columns: 1fr; }
+    @media (min-width: 980px){ .bernard__panel{ grid-template-columns: 1.05fr .95fr; } }
+
+    .bernard-media{ border-radius:22px; overflow:hidden;
+      border:1px solid color-mix(in oklab, var(--bernard-accent) 12%, #e8e8f6);
+      background:#fff; box-shadow:0 20px 44px rgba(37,40,85,.07); margin-bottom:14px;
+    }
+    .bernard-media--square{ aspect-ratio: 1 / 1; }
+    .bernard-media--rect{ aspect-ratio: 16 / 9; }
+    .bernard-media img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+    .bernard-desc{ background:#fff; border-radius:20px; padding:18px;
+      border:1px solid color-mix(in oklab, var(--bernard-accent) 12%, #edf0ff);
+      box-shadow:0 16px 36px rgba(37,40,85,.06);
+    }
+    .bernard-desc__title{ margin:0 0 10px; font-weight:900; font-size:1.18rem; }
+    .rte p{ margin:0 0 .7em; }
+
+    .bernard__right{ display:flex; flex-direction:column; gap:16px; }
+    .bernard-form{ background:#fff; border:1px solid color-mix(in oklab, var(--bernard-accent) 18%, #e6e6ef);
+      border-radius:22px; box-shadow: 0 22px 48px rgba(37,40,85,.10);
+      padding: clamp(18px, 3.6vw, 28px);
+    }
+    .bernard__h3{ margin:0 0 10px; font-weight:900; }
+    .bernard-label{ display:block; font-weight:800; margin:14px 0 6px; letter-spacing:-.01em; }
+    .bernard-input{ width:100%; border-radius:14px; padding:14px 15px;
+      border:1px solid color-mix(in oklab, var(--bernard-accent) 22%, #cfd3f3);
+      background:#fff; outline:none; transition:border-color .2s, box-shadow .2s;
+    }
+    .bernard-input:focus{ border-color: color-mix(in oklab, var(--bernard-accent) 85%, #8fb6ff); box-shadow: 0 0 0 5px color-mix(in oklab, var(--bernard-accent) 26%, transparent); }
+    .bernard-textarea{ min-height:150px; resize:vertical; }
+
+    .bernard-btn{ width:100%; margin-top:16px; border:0; cursor:pointer; font-weight:900;
+      padding:16px 18px; border-radius:16px; color:#fff;
+      background:
+        radial-gradient(120% 100% at 0% 0%, color-mix(in oklab, var(--bernard-accent) 96%, #fff) 0%, transparent 60%),
+        linear-gradient(90deg, color-mix(in oklab, var(--bernard-accent) 88%, #aab8ff), var(--bernard-bg3));
+      box-shadow: 0 20px 40px color-mix(in oklab, var(--bernard-accent) 26%, transparent);
+      transition: transform .06s ease, box-shadow .2s ease, filter .2s ease;
+    }
+    .bernard-btn:hover{ filter:brightness(1.03); box-shadow: 0 24px 48px color-mix(in oklab, var(--bernard-accent) 30%, transparent); }
+    .bernard-btn:active{ transform: translateY(1px); }
+
+    .bernard-trust{ text-align:center; font-weight:800; margin-top:12px;
+      background: linear-gradient(90deg, color-mix(in oklab, var(--bernard-accent) 42%, #6fb7ff), var(--bernard-bg2));
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+
+    .bernard-thumb{
+      height: var(--bernard-thumb-h);
+      border-radius:20px; overflow:hidden;
+      border:1px solid color-mix(in oklab, var(--bernard-accent) 14%, #e9e9f4);
+      background:#fff; box-shadow:0 20px 44px rgba(37,40,85,.10);
+    }
+    .bernard-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+  </style>
+</section>
+
+{% schema %}
+{
+  "name": "bernard",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Individuell wie du" },
+    { "type": "text", "id": "title", "label": "Titel", "default": "Dein persönlicher Song" },
+    { "type": "text", "id": "subtitle", "label": "Untertitel", "default": "Erst sehen, was du bekommst – dann personalisieren & in den Warenkorb." },
+
+    { "type": "text", "id": "benefits_title", "label": "Was du bekommst Titel", "default": "Was du bekommst" },
+
+    { "type": "image_picker", "id": "media_image", "label": "Quadratisches Hauptbild (links)" },
+    { "type": "text", "id": "media_alt", "label": "Alt-Text Hauptbild", "default": "Cover" },
+    { "type": "image_picker", "id": "secondary_image", "label": "Unteres Bild (16:9, links)" },
+    { "type": "text", "id": "secondary_alt", "label": "Alt-Text unteres Bild", "default": "Detailansicht" },
+
+    { "type": "text", "id": "left_desc_title", "label": "Beschreibung — Titel (links)", "default": "Was du bekommst" },
+    { "type": "richtext", "id": "left_desc", "label": "Beschreibung — Text (links)", "default": "<p>Du erhältst einen individuell produzierten Premium-Song in Studioqualität – perfekt abgestimmt auf Stimmung, Anlass und deinen Stil. Inklusive Mix & Master (MP3/WAV) und klarer Kommunikation während der Produktion.</p>" },
+
+    { "type": "text", "id": "form_title", "label": "Formular-Titel", "default": "Briefing & Bestellung" },
+    { "type": "text", "id": "label_variant", "label": "Label: Variante", "default": "Wähle dein Paket" },
+    { "type": "text", "id": "label_song_name", "label": "Label: Songname", "default": "Songname / Titel" },
+    { "type": "text", "id": "placeholder_song_name", "label": "Platzhalter Songname", "default": "z. B. Unser Song" },
+    { "type": "text", "id": "label_song_link", "label": "Label: Referenzsong-Link", "default": "Referenzsong (YouTube/Spotify)" },
+    { "type": "text", "id": "placeholder_song_link", "label": "Platzhalter Songlink", "default": "https://…" },
+    { "type": "text", "id": "label_wishes", "label": "Label: Wünsche", "default": "Deine Wünsche" },
+    { "type": "text", "id": "placeholder_wishes", "label": "Platzhalter Wünsche", "default": "Stimmung, Text, Anlass …" },
+    { "type": "text", "id": "label_ref", "label": "Label: Referenz-Link", "default": "Cloud-Link (Dropbox/Drive)" },
+    { "type": "text", "id": "placeholder_ref", "label": "Platzhalter Referenz-Link", "default": "https://drive.google.com/…" },
+    { "type": "checkbox", "id": "show_consent", "label": "DSGVO-Checkbox zeigen", "default": true },
+    { "type": "richtext", "id": "consent_text", "label": "DSGVO-Hinweis", "default": "<p>Ich stimme der Verarbeitung meiner Daten gemäß Datenschutzerklärung zu.</p>" },
+    { "type": "text", "id": "btn_text", "label": "Button-Text", "default": "In den Warenkorb" },
+    { "type": "text", "id": "trust_badge", "label": "Trust Badge", "default": "100 % Vertraulich · Premium-Produktion" },
+
+    { "type": "checkbox", "id": "show_right_thumb", "label": "Rechtes Abschlussbild anzeigen", "default": true },
+    { "type": "image_picker", "id": "right_thumb_image", "label": "Rechtes Abschlussbild (unter Formular)" },
+    { "type": "text", "id": "right_thumb_alt", "label": "Alt-Text rechtes Bild", "default": "Mood" },
+    { "type": "range", "id": "right_thumb_height", "label": "Höhe rechtes Bild (px)", "min": 0, "max": 1000, "step": 10, "default": 300 },
+
+    { "type": "color", "id": "bg_from", "label": "Hintergrund Hellblau", "default": "#F2F7FF" },
+    { "type": "color", "id": "bg_mid", "label": "Hintergrund Hellviolett", "default": "#F2EAFF" },
+    { "type": "color", "id": "bg_to", "label": "Hintergrund Hellrosa", "default": "#FFEFF6" },
+    { "type": "color", "id": "accent", "label": "Akzentfarbe", "default": "#6E7BFF" },
+    { "type": "color", "id": "card_bg", "label": "Kartenhintergrund", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Textfarbe", "default": "#0F1225" },
+    { "type": "color", "id": "muted_color", "label": "Sekundärtext", "default": "#6D7290" }
+  ],
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "Benefit",
+      "settings": [
+        { "type": "image_picker", "id": "icon_image", "label": "Icon" },
+        { "type": "text", "id": "title", "label": "Titel", "default": "Individuell komponiert" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Studioqualität, abgestimmt auf dich" }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    { "name": "bernard" }
+  ]
+}
+{% endschema %}

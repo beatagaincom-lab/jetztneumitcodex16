@@ -1,0 +1,233 @@
+﻿{{ 'beatagain-landing.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'beatagain-landing.js' | asset_url }}" defer></script>
+
+<section class="ba-page ba-hero" id="top">
+  <div class="ba-ambient" aria-hidden="true">
+    <span class="ba-orb ba-orb--rose" data-ba-float data-speed="0.08"></span>
+    <span class="ba-orb ba-orb--apricot" data-ba-float data-speed="0.14"></span>
+    <span class="ba-orb ba-orb--lavender" data-ba-float data-speed="0.11"></span>
+    <span class="ba-orb ba-orb--periwinkle" data-ba-float data-speed="0.18"></span>
+    <span class="ba-orb ba-orb--champagne" data-ba-float data-speed="0.06"></span>
+  </div>
+
+  <div class="ba-shell">
+    <header class="ba-topbar" data-ba-header>
+      <div class="ba-topbar__inner">
+        <a href="#top" class="ba-brand" aria-label="BeatAgain Startseite">
+          <span class="ba-brand__mark">B</span>
+          <span class="ba-brand__text">
+            <strong>BEATAGAIN</strong>
+            <small>Private Erlebniswelten</small>
+          </span>
+        </a>
+
+        <button class="ba-nav__toggle" type="button" aria-expanded="false" aria-controls="ba-nav-panel" data-ba-nav-toggle>
+          Menü
+        </button>
+
+        <nav class="ba-nav" id="ba-nav-panel" aria-label="BeatAgain Navigation" data-ba-nav-panel>
+          <a href="#erlebnisse">Erlebnisse</a>
+          <a href="#vorschauen">Vorschauen</a>
+          <a href="#so-funktioniert-es">So funktioniert's</a>
+          <a href="#preise">Preise</a>
+          <a href="#faq">FAQ</a>
+          <a href="{{ section.settings.nav_cta_link | default: '#beatagain-order' }}" class="ba-button ba-button--nav" data-ba-magnetic>
+            {{ section.settings.nav_cta_label }}
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="ba-hero__grid">
+      <div class="ba-hero__copy" data-ba-reveal>
+        <div class="ba-chip-row ba-chip-row--hero">
+          <span class="ba-chip">Private, personalisierte Erlebniswelten</span>
+          <span class="ba-chip ba-chip--soft">Für bedeutende Momente mit Wärme und Tiefe</span>
+        </div>
+
+        <p class="ba-markline">{{ section.settings.markline }}</p>
+        <h1 class="ba-display">{{ section.settings.heading | escape | newline_to_br }}</h1>
+        <p class="ba-copy ba-copy--lead">{{ section.settings.subheading }}</p>
+
+        <div class="ba-action-row">
+          <a href="{{ section.settings.primary_link | default: '#erlebnisse' }}" class="ba-button" data-ba-magnetic>
+            {{ section.settings.primary_label }}
+          </a>
+          <a href="{{ section.settings.secondary_link | default: '#vorschauen' }}" class="ba-button ba-button--secondary" data-ba-magnetic>
+            {{ section.settings.secondary_label }}
+          </a>
+        </div>
+
+        <div class="ba-trust-row">
+          <span class="ba-trust-pill">{{ section.settings.trust_one }}</span>
+          <span class="ba-trust-pill">{{ section.settings.trust_two }}</span>
+          <span class="ba-trust-pill">{{ section.settings.trust_three }}</span>
+        </div>
+      </div>
+
+      <div class="ba-hero__visual" data-ba-reveal data-ba-reveal-delay="120">
+        <div class="ba-desktop-mockup ba-surface">
+          <div class="ba-browser-bar">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+
+          <div class="ba-desktop-mockup__body">
+            <div class="ba-media-stack">
+              <div class="ba-media-stack__visual ba-media-stack__visual--wide"></div>
+              <div class="ba-media-stack__grid">
+                <span class="ba-media-stack__visual"></span>
+                <span class="ba-media-stack__visual ba-media-stack__visual--soft"></span>
+                <span class="ba-media-stack__visual ba-media-stack__visual--warm"></span>
+              </div>
+            </div>
+
+            <div class="ba-mockup-card ba-mockup-card--audio">
+              <div class="ba-mockup-card__top">
+                <div>
+                  <p>Persönliche Worte</p>
+                  <strong>Stimmen, Musik und Nähe</strong>
+                </div>
+                {% render 'beatagain-icon', icon: 'voice' %}
+              </div>
+              <div class="ba-waveform" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+
+            <div class="ba-mockup-card ba-mockup-card--timeline">
+              <div class="ba-mockup-card__top">
+                <div>
+                  <p>Erinnerungsreise</p>
+                  <strong>Von den ersten Bildern bis zum emotionalen Finale</strong>
+                </div>
+                {% render 'beatagain-icon', icon: 'timeline' %}
+              </div>
+              <div class="ba-timeline-line" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ba-phone-mockup ba-surface">
+          <div class="ba-phone-mockup__glow"></div>
+          <div class="ba-phone-mockup__screen">
+            <p class="ba-phone-kicker">Für Mama</p>
+            <h3>Ein privater Ort voller Bilder, Stimmen und Musik.</h3>
+            <div class="ba-phone-gallery" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <div class="ba-phone-pill">
+              {% render 'beatagain-icon', icon: 'music' %}
+              <span>Lieblingslied startet sanft</span>
+            </div>
+            <div class="ba-phone-note">
+              <strong>"Wir wollten dir einen Ort schenken, der alles sammelt, was wir für dich fühlen."</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="ba-floating-card ba-floating-card--left ba-surface" data-ba-reveal data-ba-reveal-delay="220">
+          <p>Mehrere Menschen können beitragen</p>
+          <strong>Botschaften, Bilder und kleine Schätze an einem Ort</strong>
+        </div>
+
+        <div class="ba-floating-card ba-floating-card--right ba-surface" data-ba-reveal data-ba-reveal-delay="280">
+          <p>Privat geschützt</p>
+          <strong>Nur für die Richtigen bestimmt</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <a class="ba-mobile-cta" href="{{ section.settings.nav_cta_link | default: '#beatagain-order' }}" data-ba-mobile-cta>
+    {{ section.settings.nav_cta_label }}
+  </a>
+</section>
+
+{% schema %}
+{
+  "name": "BeatAgain Hero",
+  "settings": [
+    {
+      "type": "text",
+      "id": "markline",
+      "label": "Kleine Markenzeile",
+      "default": "BeatAgain gestaltet digitale Erlebniswelten für die Menschen und Erinnerungen, die man nicht nur beschreiben, sondern spürbar machen möchte."
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Headline",
+      "default": "Schenke nicht einfach etwas.\nSchenke eine ganze Erlebniswelt."
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheadline",
+      "default": "BeatAgain erschafft private, personalisierte digitale Erlebniswelten für Geburtstage, Hochzeiten, Jubiläen, Familienmomente, Überraschungen und Erinnerungen - mit Bildern, Botschaften, Musik und emotionalen Details."
+    },
+    {
+      "type": "text",
+      "id": "primary_label",
+      "label": "Primärer CTA",
+      "default": "Erlebnisse entdecken"
+    },
+    {
+      "type": "url",
+      "id": "primary_link",
+      "label": "Link für primären CTA"
+    },
+    {
+      "type": "text",
+      "id": "secondary_label",
+      "label": "Sekundärer CTA",
+      "default": "Vorschau ansehen"
+    },
+    {
+      "type": "url",
+      "id": "secondary_link",
+      "label": "Link für sekundären CTA"
+    },
+    {
+      "type": "text",
+      "id": "nav_cta_label",
+      "label": "Navigation CTA",
+      "default": "Jetzt starten"
+    },
+    {
+      "type": "url",
+      "id": "nav_cta_link",
+      "label": "Link für Navigation CTA"
+    },
+    {
+      "type": "text",
+      "id": "trust_one",
+      "label": "Trust Hinweis 1",
+      "default": "Privat und exklusiv teilbar"
+    },
+    {
+      "type": "text",
+      "id": "trust_two",
+      "label": "Trust Hinweis 2",
+      "default": "Für Handy und Desktop optimiert"
+    },
+    {
+      "type": "text",
+      "id": "trust_three",
+      "label": "Trust Hinweis 3",
+      "default": "Persönlich, emotional, einzigartig"
+    }
+  ],
+  "presets": [
+    {
+      "name": "BeatAgain Hero"
+    }
+  ]
+}
+{% endschema %}
+

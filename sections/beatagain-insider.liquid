@@ -1,0 +1,51 @@
+﻿<section class="ba-page ba-section ba-section--insider" id="privat">
+  <div class="ba-shell">
+    <div class="ba-insider ba-surface" data-ba-reveal>
+      <div class="ba-insider__copy">
+        <p class="ba-eyebrow">{{ section.settings.eyebrow }}</p>
+        <h2 class="ba-heading">{{ section.settings.heading }}</h2>
+        <p class="ba-copy ba-copy--lead">{{ section.settings.body }}</p>
+      </div>
+
+      <div class="ba-insider__cards">
+        <div class="ba-mini-card">
+          {% render 'beatagain-icon', icon: 'locket' %}
+          <strong>{{ section.settings.detail_one_title }}</strong>
+          <p>{{ section.settings.detail_one_copy }}</p>
+        </div>
+        <div class="ba-mini-card">
+          {% render 'beatagain-icon', icon: 'spark' %}
+          <strong>{{ section.settings.detail_two_title }}</strong>
+          <p>{{ section.settings.detail_two_copy }}</p>
+        </div>
+        <div class="ba-mini-card">
+          {% render 'beatagain-icon', icon: 'gift' %}
+          <strong>{{ section.settings.detail_three_title }}</strong>
+          <p>{{ section.settings.detail_three_copy }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "BeatAgain Insider",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Insider-Magie" },
+    { "type": "text", "id": "heading", "label": "Überschrift", "default": "Für die Richtigen bestimmt" },
+    { "type": "textarea", "id": "body", "label": "Text", "default": "Jede Erlebniswelt kann privat geschützt werden - mit einer Insider-Frage, einem Familienwort, einem geheimen Code oder einer Antwort, die nur nahestehende Menschen kennen." },
+    { "type": "text", "id": "detail_one_title", "label": "Karte 1 Titel", "default": "Privat statt öffentlich" },
+    { "type": "text", "id": "detail_one_copy", "label": "Karte 1 Text", "default": "Der Zugang fühlt sich wie ein kleines Ritual an, nicht wie eine technische Hürde." },
+    { "type": "text", "id": "detail_two_title", "label": "Karte 2 Titel", "default": "Intim und exklusiv" },
+    { "type": "text", "id": "detail_two_copy", "label": "Karte 2 Text", "default": "Nur Menschen mit echter Nähe öffnen die Welt in ihrer vollen Bedeutung." },
+    { "type": "text", "id": "detail_three_title", "label": "Karte 3 Titel", "default": "Teil der Geschichte" },
+    { "type": "text", "id": "detail_three_copy", "label": "Karte 3 Text", "default": "Die Freischaltung wird selbst zu einem Moment voller Charme, Erinnerung und Zugehörigkeit." }
+  ],
+  "presets": [
+    {
+      "name": "BeatAgain Insider"
+    }
+  ]
+}
+{% endschema %}

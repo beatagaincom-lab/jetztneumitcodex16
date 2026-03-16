@@ -1,0 +1,260 @@
+{% comment %}
+  Section: FAQ Aurora – Dark→Light Gradient (Top: deep violet/blue, Bottom: soft pastel)
+  - Einspaltig (Fragen untereinander)
+  - Glassmorphism Cards mit Glow
+  - Sanfte Aurora-Animation
+  - Ein Block-Typ "faq" (Shopify-konform)
+{% endcomment %}
+<section id="faq-aurora-{{ section.id }}" class="fa"
+  style="
+    --fa-text: {{ section.settings.text }};
+    --fa-muted: {{ section.settings.muted }};
+    --fa-ac1: {{ section.settings.ac1 }};
+    --fa-ac2: {{ section.settings.ac2 }};
+    --fa-ac3: {{ section.settings.ac3 }};
+    --fa-card: {{ section.settings.card_color }};
+    --fa-card-op: {{ section.settings.card_opacity }}%;
+    --fa-card-b: {{ section.settings.card_border }};
+    --fa-card-b-op: {{ section.settings.card_border_opacity }}%;
+    --fa-blur: {{ section.settings.card_blur }}px;
+    --fa-glow: {{ section.settings.glow_strength }}px;
+
+    /* Gradientfarben: oben dunkel (img 1) → unten hell (img 2) */
+    --fa-top1: {{ section.settings.top1 }};
+    --fa-top2: {{ section.settings.top2 }};
+    --fa-mid1: {{ section.settings.mid1 }};
+    --fa-light1: {{ section.settings.light1 }};
+    --fa-light2: {{ section.settings.light2 }};
+  ">
+  <div class="fa__inner">
+    <header class="fa__head {% if section.settings.align == 'left' %}is-left{% else %}is-center{% endif %}">
+      <h2 class="fa__title">{{ section.settings.title }}</h2>
+      {% if section.settings.sub != blank %}<p class="fa__sub">{{ section.settings.sub }}</p>{% endif %}
+    </header>
+
+    <div class="fa__grid">
+      {% for block in section.blocks %}
+        {% if block.type == 'faq' %}
+        <details class="fa__item" {{ block.shopify_attributes }}>
+          <summary class="fa__q">
+            <span class="fa__qtext">{{ block.settings.q }}</span>
+            <span class="fa__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="fa__svg"><path d="M12 5v14M5 12h14"/></svg>
+            </span>
+          </summary>
+          <div class="fa__a">
+            {{ block.settings.a }}
+          </div>
+        </details>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    {% if section.settings.cta_label != blank %}
+    <div class="fa__cta">
+      <a class="fa__btn" href="{{ section.settings.cta_link }}">{{ section.settings.cta_label }}</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <style>
+    /* ===== Hintergrund: oben deep violet/blue → unten soft pastel ===== */
+    #faq-aurora-{{ section.id }}{
+      color: var(--fa-text);
+      background:
+        /* tiefer Glow oben */
+        radial-gradient(1200px 700px at 85% -10%, color-mix(in oklab, var(--fa-ac2) 18%, transparent), transparent 60%),
+        radial-gradient(900px 600px at 10% 110%, color-mix(in oklab, var(--fa-ac3) 14%, transparent), transparent 60%),
+        /* vertikaler Verlauf: dark → light (unten hell) */
+        linear-gradient(180deg,
+          var(--fa-top1) 0%,
+          var(--fa-top2) 22%,
+          var(--fa-mid1) 48%,
+          var(--fa-light1) 78%,
+          var(--fa-light2) 100%);
+      position: relative; overflow: hidden; isolation: isolate;
+      padding: clamp(2.2rem, 6vw, 5rem) 0;
+    }
+    /* sanfter Farbfilm */
+    #faq-aurora-{{ section.id }}::before{
+      content:""; position:absolute; inset:-22% -12%;
+      background: conic-gradient(from 210deg,
+        color-mix(in oklab, var(--fa-ac1) 22%, transparent),
+        color-mix(in oklab, var(--fa-ac2) 20%, transparent),
+        color-mix(in oklab, var(--fa-ac3) 16%, transparent),
+        transparent 60%);
+      filter: blur(42px); opacity:.34;
+      animation: faFlow 12s ease-in-out infinite alternate; pointer-events:none;
+    }
+    @keyframes faFlow{ from{transform:rotate(0) scale(1);opacity:.30} to{transform:rotate(8deg) scale(1.06);opacity:.42} }
+
+    .fa__inner{ width:min(1100px, 92vw); margin:0 auto; }
+
+    /* ===== Head ===== */
+    .fa__head{ margin-bottom: clamp(1.4rem, 3.2vw, 2rem); }
+    .fa__head.is-center{ text-align:center; }
+    .fa__title{
+      margin:0; font-weight:800; font-size: clamp(1.9rem, 4.6vw, 3rem); line-height:1.06;
+      background: linear-gradient(90deg, var(--fa-ac2), var(--fa-ac3));
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+      text-shadow: 0 0 24px color-mix(in oklab, var(--fa-ac2) 22%, transparent);
+    }
+    .fa__sub{ margin:.5rem 0 0; color: var(--fa-muted); }
+
+    /* ===== Grid: einspaltig (untereinander) ===== */
+    .fa__grid{ display:grid; gap: clamp(.9rem, 2vw, 1.2rem); grid-template-columns: 1fr; }
+
+    /* ===== Card / Glass + Glow ===== */
+    .fa__item{
+      background: color-mix(in oklab, var(--fa-card) var(--fa-card-op), transparent);
+      border: 1px solid color-mix(in oklab, var(--fa-card-b) var(--fa-card-b-op), transparent);
+      backdrop-filter: blur(var(--fa-blur)) saturate(130%);
+      border-radius: 1rem;
+      box-shadow:
+        0 18px 60px rgba(0,0,0,.42),
+        0 0 var(--fa-glow) color-mix(in oklab, var(--fa-ac2) 24%, transparent);
+      overflow:hidden;
+      transition: box-shadow .35s ease, transform .25s ease, border-color .35s ease;
+    }
+    .fa__item[open]{ transform: translateY(-2px); }
+    .fa__item:hover{
+      box-shadow:
+        0 24px 80px rgba(0,0,0,.5),
+        0 0 calc(var(--fa-glow) * 1.25) color-mix(in oklab, var(--fa-ac3) 30%, transparent);
+    }
+
+    /* ===== Frage (Summary) ===== */
+    .fa__q{ list-style:none; cursor:pointer; user-select:none; display:flex; align-items:center; gap:.9rem; width:100%; padding:1rem 1.1rem; }
+    .fa__q::-webkit-details-marker{ display:none; }
+    .fa__qtext{ font-weight:700; font-size: clamp(1.02rem, 1.6vw, 1.15rem); color:#fff; }
+    .fa__icon{
+      margin-left:auto; display:grid; place-items:center; width:36px; height:36px; border-radius:999px;
+      background: linear-gradient(135deg, color-mix(in oklab, var(--fa-ac2) 55%, transparent), color-mix(in oklab, var(--fa-ac3) 45%, transparent));
+      border: 1px solid rgba(255,255,255,.16);
+      box-shadow: 0 6px 18px color-mix(in oklab, var(--fa-ac2) 34%, transparent);
+      transition: transform .25s ease, filter .25s ease;
+    }
+    .fa__svg{ width:18px; height:18px; stroke:#fff; fill:none; stroke-width:2; }
+    .fa__item[open] .fa__icon{ transform: rotate(45deg) scale(1.05); filter: brightness(1.05); }
+
+    /* ===== Antwort – Basis: normaler Sekundärtext ===== */
+    .fa__a{
+      padding: 0 1.1rem 1.1rem;
+      line-height: 1.7;
+      color: var(--fa-muted);
+    }
+    .fa__a p{ margin:.6rem 0 0; }
+
+    /* Ab Block 3: leicht violetter Text */
+    .fa__grid > .fa__item:nth-child(3) .fa__a{
+      color: transparent;
+      background: linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--fa-muted) 70%, var(--fa-ac2) 30%) 0%,
+        color-mix(in oklab, var(--fa-ac2) 55%, #ffffff 45%) 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    /* Block 4: noch etwas intensiver violett */
+    .fa__grid > .fa__item:nth-child(4) .fa__a{
+      color: transparent;
+      background: linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--fa-muted) 50%, var(--fa-ac2) 50%) 0%,
+        color-mix(in oklab, var(--fa-ac2) 70%, var(--fa-ac3) 30%) 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    /* Block 5 und alle folgenden – oben dünklerer Text, unten weich */
+    .fa__grid > .fa__item:nth-child(n+5) .fa__a{
+      color: transparent;
+      background: linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--fa-ac2) 85%, var(--fa-mid1) 15%) 0%,
+        color-mix(in oklab, var(--fa-ac2) 75%, var(--fa-ac3) 25%) 50%,
+        color-mix(in oklab, var(--fa-ac3) 65%, var(--fa-ac2) 35%) 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    /* ===== CTA ===== */
+    .fa__cta{ text-align:center; margin-top: clamp(1.2rem, 3vw, 2rem); }
+    .fa__btn{
+      display:inline-block; text-decoration:none; font-weight:700;
+      padding:.95rem 1.25rem; border-radius:999px; color:#fff;
+      background: linear-gradient(135deg, var(--fa-ac1), var(--fa-ac2));
+      box-shadow: 0 10px 30px color-mix(in oklab, var(--fa-ac2) 35%, transparent);
+      transition: transform .2s ease, filter .2s ease;
+    }
+    .fa__btn:hover{ transform: translateY(-1px); filter: brightness(1.07); }
+
+    @media (prefers-reduced-motion: reduce){
+      #faq-aurora-{{ section.id }}::before{ animation:none !important; }
+      .fa__item, .fa__icon, .fa__btn{ transition:none !important; }
+    }
+  </style>
+</section>
+
+{% schema %}
+{
+  "name": "FAQ Aurora",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Überschrift", "default": "Noch Fragen? Wir haben Antworten." },
+    { "type": "text", "id": "sub", "label": "Subheadline", "default": "Hier findest du die wichtigsten Infos rund um deinen Song, Bestellung und Ablauf." },
+    { "type": "select", "id": "align", "label": "Ausrichtung", "default": "center", "options":[{"value":"center","label":"Zentriert"},{"value":"left","label":"Links"}] },
+
+    /* Aurora-Gradient Farben (Top → Bottom) */
+    { "type": "color", "id": "top1",   "label": "Top 1 (dunkel violett/blau)", "default": "#0f0f16" },
+    { "type": "color", "id": "top2",   "label": "Top 2 (violett tiefer)",       "default": "#1a0b2d" },
+    { "type": "color", "id": "mid1",   "label": "Mitte (weicher Übergang)",     "default": "#2a1c3f" },
+    { "type": "color", "id": "light1", "label": "Unten 1 (hell lavendel)",      "default": "#ebe7f5" },
+    { "type": "color", "id": "light2", "label": "Unten 2 (hell blau)",          "default": "#e7f3fb" },
+
+    /* Typo & Akzente */
+    { "type": "color", "id": "text",   "label": "Textfarbe",   "default": "#ffffff" },
+    { "type": "color", "id": "muted",  "label": "Sekundärtext","default": "#cfd2dc" },
+    { "type": "color", "id": "ac1",    "label": "Akzent 1",    "default": "#4f46e5" },
+    { "type": "color", "id": "ac2",    "label": "Akzent 2",    "default": "#7c3aed" },
+    { "type": "color", "id": "ac3",    "label": "Akzent 3",    "default": "#ec4899" },
+
+    /* Card Glass */
+    { "type": "color", "id": "card_color", "label": "Card-Farbquelle", "default": "#ffffff" },
+    { "type": "range", "id": "card_opacity", "label": "Card-Deckkraft (%)", "min": 0, "max": 30, "step": 1, "default": 6 },
+    { "type": "color", "id": "card_border", "label": "Border-Farbquelle", "default": "#ffffff" },
+    { "type": "range", "id": "card_border_opacity", "label": "Border-Deckkraft (%)", "min": 0, "max": 40, "step": 1, "default": 14 },
+
+    { "type": "range", "id": "card_blur", "label": "Glass-Blur (px)", "min": 0, "max": 20, "step": 1, "default": 8 },
+    { "type": "range", "id": "glow_strength", "label": "Glow-Stärke (px)", "min": 6, "max": 40, "step": 2, "default": 18 },
+
+    { "type": "text", "id": "cta_label", "label": "CTA-Label", "default": "Noch unsicher? Schreib uns direkt" },
+    { "type": "url",  "id": "cta_link",  "label": "CTA-Link" }
+  ],
+  "blocks": [
+    {
+      "type": "faq",
+      "name": "Frage",
+      "settings": [
+        { "type": "text", "id": "q", "label": "Frage", "default": "Wie lange dauert die Produktion meines Songs?" },
+        { "type": "richtext", "id": "a", "label": "Antwort", "default": "<p>Wir benötigen in der Regel 3–5 Werktage – je nach Komplexität und Wunsch. Du erhältst vorab einen kurzen Entwurf zur Freigabe.</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "FAQ Aurora",
+      "blocks": [
+        { "type": "faq" },
+        { "type": "faq" },
+        { "type": "faq" },
+        { "type": "faq" },
+        { "type": "faq" }
+      ]
+    }
+  ]
+}
+{% endschema %}

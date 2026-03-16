@@ -1,0 +1,810 @@
+{% comment %}
+  Beat Again — Mobile-First Premium Landing (WOW/BRAG + Conversion)
+  - Mobile-first hero
+  - Audio preview button (click to play/pause)
+  - Default audio asset: gott.mp3 (no schema errors)
+  - Optional: paste full https mp3 URL
+  - Auto-stop preview after N seconds (default 12s)
+  - Animated waves + notes + grain
+  - Scroll reveal + gentle parallax
+  - No external libs
+{% endcomment %}
+
+<section class="ba" data-ba>
+  <!-- Ambient background -->
+  <div class="ba__bg" aria-hidden="true">
+    <div class="ba__wave ba__wave--a"></div>
+    <div class="ba__wave ba__wave--b"></div>
+    <div class="ba__wave ba__wave--c"></div>
+
+    <div class="ba__mist ba__mist--1"></div>
+    <div class="ba__mist ba__mist--2"></div>
+
+    <div class="ba__notes" aria-hidden="true">
+      <span class="ba__note">♪</span><span class="ba__note">♩</span><span class="ba__note">♬</span>
+      <span class="ba__note">♫</span><span class="ba__note">♭</span><span class="ba__note">♪</span>
+      <span class="ba__note">♩</span><span class="ba__note">♬</span><span class="ba__note">♫</span>
+    </div>
+
+    <div class="ba__grain" aria-hidden="true"></div>
+    <div class="ba__vignette" aria-hidden="true"></div>
+  </div>
+
+  <div class="ba__wrap">
+    <!-- HERO (Mobile First) -->
+    <header class="ba__hero">
+      <div class="ba__topline reveal">
+        <span class="ba__pill">Beat Again</span>
+        <span class="ba__sep">•</span>
+        <span class="ba__micro">Signature-Klingelton in Studioqualität</span>
+        <span class="ba__sep">•</span>
+        <span class="ba__micro ba__micro--brag">Nicht „ein Ton“ — dein Entrance.</span>
+      </div>
+
+      <h1 class="ba__h1 reveal">
+        Mach dein Handy zum <span class="ba__ink">Statement.</span><br/>
+        <span class="ba__grad">Der Ton, bei dem sich Leute umdrehen.</span>
+      </h1>
+
+      <p class="ba__sub reveal">
+        Kein Standard-Sound. Kein Preset.
+        Sondern dein <strong>Signature-Moment</strong>: perfekter Einstieg, klarer Hook, sofort erkennbar.
+        Song oder eigene Idee — clean, luxury oder kreativ verfremdet.
+        Optional mit <strong>Name/Message</strong> oder ohne Worte.
+      </p>
+
+      <div class="ba__cta reveal">
+        <a class="ba__btn ba__btn--primary" href="{{ section.settings.primary_cta_url | default: '/collections/all' | escape }}">
+          {{ section.settings.primary_cta_label | default: 'Signature erstellen' | escape }}
+        </a>
+        <a class="ba__btn ba__btn--ghost" href="#so-klingt-es">
+          {{ section.settings.secondary_cta_label | default: 'So klingt es' | escape }}
+        </a>
+      </div>
+
+      {%- comment -%}
+        Audio source logic:
+        - preview_audio_input default is "gott.mp3" (schema default cannot be empty)
+        - If it contains http/https => treat as URL
+        - Else => treat as asset filename (e.g. gott.mp3)
+      {%- endcomment -%}
+
+      {%- assign preview_audio_input = section.settings.preview_audio_url | default: 'gott.mp3' -%}
+      {%- assign ba_audio_src = '' -%}
+      {%- if preview_audio_input contains 'http' -%}
+        {%- assign ba_audio_src = preview_audio_input -%}
+      {%- else -%}
+        {%- assign ba_audio_src = preview_audio_input | asset_url -%}
+      {%- endif -%}
+
+      <!-- AUDIO (always rendered; URL if provided, else asset gott.mp3) -->
+      <div id="so-klingt-es" class="ba__audio reveal" data-ba-audio data-preview-seconds="{{ section.settings.preview_seconds | default: 12 }}">
+        <button class="ba__audioBtn" type="button" aria-pressed="false">
+          <span class="ba__audioDot" aria-hidden="true"></span>
+          <span class="ba__audioText">{{ section.settings.audio_button_label | default: 'Play Signature' | escape }}</span>
+          <span class="ba__audioSub">{{ section.settings.audio_sub_label | default: 'Preview • 12s' | escape }}</span>
+        </button>
+
+        <audio preload="auto" playsinline>
+          <source src="{{ ba_audio_src | escape }}" type="audio/mpeg">
+        </audio>
+
+        <div class="ba__audioHint">
+          Tip: Erstes Tippen startet Sound (Browser-Regel) — fühlt sich premium an.
+        </div>
+      </div>
+
+      <div class="ba__trust reveal" role="list">
+        <div class="ba__trustItem" role="listitem">✓ Wiedererkennung in Sekunden (perfekter Einstieg)</div>
+        <div class="ba__trustItem" role="listitem">✓ Gemastert fürs Handy (Speaker-optimiert)</div>
+        <div class="ba__trustItem" role="listitem">✓ Premium statt „irgendein Ton“</div>
+      </div>
+
+      <div class="ba__divider" aria-hidden="true"></div>
+    </header>
+
+    <!-- WHAT IS -->
+    <section class="ba__section ba__section--what">
+      <div class="ba__grid2">
+        <div class="ba__copy reveal">
+          <h2 class="ba__h2">Mehr als ein Klingelton.<br/><span class="ba__soft">Ein Signature-Moment.</span></h2>
+          <p class="ba__p">
+            Beat Again verwandelt jeden Song — Pop, Klassik, Hip-Hop, Rock oder komplett eigene Idee —
+            in einen Klingelton, der nicht „nach Handy“ klingt, sondern nach <strong>dir</strong>.
+          </p>
+          <p class="ba__p">
+            Du bestimmst Vibe & Stil. Wir bauen den Hook so, dass er wirkt:
+            <strong>klar, classy, sofort erkennbar</strong>.
+          </p>
+
+          <div class="ba__quote">
+            <div class="ba__quoteMark">“</div>
+            <div class="ba__quoteText">
+              Menschen merken sich nicht den Ton — sie merken sich den Moment, den er auslöst.
+            </div>
+          </div>
+        </div>
+
+        <div class="ba__card reveal">
+          <div class="ba__cardInner">
+            <div class="ba__cardTitle">Studio-DNA</div>
+            <div class="ba__meter" aria-hidden="true">
+              <div class="ba__bar"></div><div class="ba__bar"></div><div class="ba__bar"></div>
+              <div class="ba__bar"></div><div class="ba__bar"></div><div class="ba__bar"></div>
+            </div>
+            <div class="ba__cardText">
+              Kein Zufall. Wir designen den ersten Eindruck: Einstieg, Dynamik, Klarheit —
+              damit dein Handy klingt wie ein Release.
+            </div>
+            <div class="ba__mini">
+              <span>Hook</span><span>•</span><span>Timing</span><span>•</span><span>Klarheit</span><span>•</span><span>Vibe</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHAT WE DO -->
+    <section class="ba__section ba__section--do">
+      <div class="ba__head reveal">
+        <h2 class="ba__h2">Präzision trifft Status.</h2>
+        <p class="ba__p ba__p--muted">
+          Du willst nicht „laut“. Du willst <strong>wirken</strong>.
+          Wir bauen den Moment so, dass er premium ist — und trotzdem „wow“ macht.
+        </p>
+      </div>
+
+      <div class="ba__bullets">
+        <div class="ba__bullet reveal">
+          <div class="ba__icon" aria-hidden="true">◎</div>
+          <div>
+            <div class="ba__bulletTitle">Signature-Hook</div>
+            <div class="ba__bulletText">Der Einstieg sitzt sofort — Wiedererkennung in Sekunden.</div>
+          </div>
+        </div>
+        <div class="ba__bullet reveal">
+          <div class="ba__icon" aria-hidden="true">◈</div>
+          <div>
+            <div class="ba__bulletTitle">Style nach Wahl</div>
+            <div class="ba__bulletText">Klassisch, modern-minimal oder kreativ verfremdet (luxury).</div>
+          </div>
+        </div>
+        <div class="ba__bullet reveal">
+          <div class="ba__icon" aria-hidden="true">⟐</div>
+          <div>
+            <div class="ba__bulletTitle">Feintuning</div>
+            <div class="ba__bulletText">Länge, Lautheit, Dynamik — exakt abgestimmt für Handy-Speaker.</div>
+          </div>
+        </div>
+        <div class="ba__bullet reveal">
+          <div class="ba__icon" aria-hidden="true">◌</div>
+          <div>
+            <div class="ba__bulletTitle">Optional Message</div>
+            <div class="ba__bulletText">Name/Wörter oder clean ohne Worte — aber immer erkennbar.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OPTIONS -->
+    <section class="ba__section ba__section--options">
+      <div class="ba__head reveal">
+        <h2 class="ba__h2">Dein Vibe. Dein Entrance.</h2>
+        <p class="ba__p ba__p--muted">Wähle den Charakter: vom classy Signature-Ton bis zum „brag“-Moment.</p>
+      </div>
+
+      <div class="ba__cards">
+        <article class="ba__opt reveal">
+          <div class="ba__optTop">
+            <div class="ba__optTitle">Klassisch (Telefon-Feeling)</div>
+            <div class="ba__optTag">Zeitlos</div>
+          </div>
+          <p class="ba__optText">Sofort vertraut — aber auf Premium-Level gebaut.</p>
+        </article>
+
+        <article class="ba__opt reveal">
+          <div class="ba__optTop">
+            <div class="ba__optTitle">Modern & minimal</div>
+            <div class="ba__optTag">Luxury</div>
+          </div>
+          <p class="ba__optText">Clean, elegant, nie nervig — wirkt wie Stil.</p>
+        </article>
+
+        <article class="ba__opt reveal">
+          <div class="ba__optTop">
+            <div class="ba__optTitle">Kreativ verfremdet</div>
+            <div class="ba__optTag">Signature</div>
+          </div>
+          <p class="ba__optText">Der Twist, der hängen bleibt — „wow“ ohne billig zu sein.</p>
+        </article>
+
+        <article class="ba__opt reveal">
+          <div class="ba__optTop">
+            <div class="ba__optTitle">Auffällig oder dezent</div>
+            <div class="ba__optTag">Du bestimmst</div>
+          </div>
+          <p class="ba__optText">Von „Heads turn“ bis „Soft flex“ — exakt dosiert.</p>
+        </article>
+
+        <article class="ba__opt reveal">
+          <div class="ba__optTop">
+            <div class="ba__optTitle">Message / Name / Worte</div>
+            <div class="ba__optTag">Brag</div>
+          </div>
+          <p class="ba__optText">Wenn dein Ton nicht nur klingt — sondern etwas sagt.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- WHY -->
+    <section class="ba__section ba__section--why">
+      <div class="ba__grid2 ba__grid2--reverse">
+        <div class="ba__copy reveal">
+          <h2 class="ba__h2">Weil ein Klingelton Reputation ist.</h2>
+          <p class="ba__p">
+            Du wirst angekündigt, bevor du sprichst.<br/>
+            Der Ton setzt den Rahmen: <strong>Standard</strong> — oder <strong>Signature</strong>.
+          </p>
+          <p class="ba__p">
+            Wir machen aus „irgendeinem Song“ deinen Moment:
+            so gemastert, dass er auf dem Handy wirkt — und im Kopf bleibt.
+          </p>
+
+          <div class="ba__miniCallout">
+            <div class="ba__miniDot"></div>
+            <div><strong>Psychologie:</strong> Der erste Eindruck entsteht sofort. Der Hook entscheidet.</div>
+          </div>
+        </div>
+
+        <div class="ba__studio reveal">
+          <div class="ba__studioInner">
+            <div class="ba__studioTitle">Studio-Vertrauen</div>
+            <div class="ba__studioText">
+              Jeder Klingelton wird behandelt wie ein Release.<br/>
+              <strong>Kein Preset. Kein Zufall. Nur Klang mit Charakter.</strong>
+            </div>
+            <div class="ba__studioRow">
+              <div class="ba__chip">Einstieg</div>
+              <div class="ba__chip">Klarheit</div>
+              <div class="ba__chip">Dynamik</div>
+              <div class="ba__chip">Lautheit</div>
+              <div class="ba__chip">Vibe</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="so-funktionierts" class="ba__section ba__section--how">
+      <div class="ba__head reveal">
+        <h2 class="ba__h2">So entsteht dein Signature-Ton</h2>
+        <p class="ba__p ba__p--muted">Kurz, klar, premium — in 3 Schritten.</p>
+      </div>
+
+      <ol class="ba__steps">
+        <li class="ba__step reveal">
+          <span class="ba__stepNum">1</span>
+          <div>
+            <div class="ba__stepTitle">Wunsch senden</div>
+            <div class="ba__stepText">Song/Idee + Stil + Länge + optional Message/Name.</div>
+          </div>
+        </li>
+        <li class="ba__step reveal">
+          <span class="ba__stepNum">2</span>
+          <div>
+            <div class="ba__stepTitle">Produktion</div>
+            <div class="ba__stepText">Hook-Design, Mix, Master — optimiert fürs Smartphone.</div>
+          </div>
+        </li>
+        <li class="ba__step reveal">
+          <span class="ba__stepNum">3</span>
+          <div>
+            <div class="ba__stepTitle">Dein Moment</div>
+            <div class="ba__stepText">Fertig. Erkennbar. Premium. Der Ton, der dich ankündigt.</div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="ba__final">
+      <div class="ba__finalInner reveal">
+        <div class="ba__brand">Beat Again</div>
+        <h2 class="ba__finalTitle">
+          Dein Ton. Dein Ruf.<br/>
+          <span class="ba__grad">Dein Moment, der bleibt.</span>
+        </h2>
+        <p class="ba__finalSub">
+          Premium-Klingelton wie ein Album-Intro — nur für dich.
+        </p>
+        <a class="ba__btn ba__btn--primary ba__btn--big" href="{{ section.settings.primary_cta_url | default: '/collections/all' | escape }}">
+          {{ section.settings.final_cta_label | default: 'Jetzt Signature erstellen' | escape }}
+        </a>
+        <div class="ba__footnote">© {{ 'now' | date: '%Y' }} Beat Again</div>
+      </div>
+    </section>
+  </div>
+</section>
+
+<style>
+  /* =========================================================
+     Beat Again — MOBILE FIRST (Base = Mobile)
+     ========================================================= */
+  .ba{
+    --pink: {{ section.settings.color_pink | default: '#F2B7D6' }};
+    --violet: {{ section.settings.color_violet | default: '#5B3CFF' }};
+    --blue: {{ section.settings.color_blue | default: '#7AA8FF' }};
+    --bg:#fff; --ink:#10101a;
+    --muted:rgba(16,16,26,.74);
+    --stroke:rgba(16,16,26,.10);
+    --glass:rgba(255,255,255,.70);
+    --glass2:rgba(255,255,255,.58);
+    --shadow:0 24px 70px rgba(10,10,18,.14);
+    --shadow2:0 12px 40px rgba(10,10,18,.10);
+    --radius:26px;
+
+    position:relative; background:var(--bg); color:var(--ink);
+    overflow:hidden; isolation:isolate;
+    padding: 34px 0 0;
+  }
+
+  .ba__wrap{ position:relative; max-width:1120px; margin:0 auto; padding:0 16px; }
+
+  /* Background */
+  .ba__bg{ position:absolute; inset:0; pointer-events:none; z-index:0; }
+  .ba__wave{ position:absolute; left:-25%; width:150%; height:520px; top:-180px;
+    background:
+      radial-gradient(600px 300px at 18% 35%, rgba(242,183,214,.55), transparent 68%),
+      radial-gradient(650px 320px at 70% 20%, rgba(122,168,255,.45), transparent 70%),
+      radial-gradient(680px 340px at 52% 62%, rgba(91,60,255,.44), transparent 72%);
+    filter:blur(14px); opacity:.88; transform:translate3d(0,0,0);
+  }
+  .ba__wave--a{ animation: baFloatA 16s ease-in-out infinite; }
+  .ba__wave--b{ top:-120px; opacity:.55; filter:blur(20px); animation: baFloatB 22s ease-in-out infinite; }
+  .ba__wave--c{ top:-80px; opacity:.42; filter:blur(24px); animation: baFloatC 26s ease-in-out infinite; }
+  @keyframes baFloatA{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(20px) translateX(18px)}}
+  @keyframes baFloatB{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(30px) translateX(-22px)}}
+  @keyframes baFloatC{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(18px) translateX(14px)}}
+
+  .ba__mist{ position:absolute; inset:auto -30% 0 -30%; height:520px;
+    background:
+      radial-gradient(600px 240px at 20% 25%, rgba(255,255,255,.92), transparent 70%),
+      radial-gradient(760px 340px at 65% 65%, rgba(255,255,255,.78), transparent 72%);
+    filter:blur(18px); opacity:.55; transform:translate3d(0,0,0);
+  }
+  .ba__mist--1{ bottom:34%; animation: baMist 18s ease-in-out infinite; }
+  .ba__mist--2{ bottom:8%; opacity:.35; animation: baMist2 24s ease-in-out infinite; }
+  @keyframes baMist{0%,100%{transform:translateX(0)}50%{transform:translateX(22px)}}
+  @keyframes baMist2{0%,100%{transform:translateX(0)}50%{transform:translateX(-26px)}}
+
+  .ba__notes{ position:absolute; inset:0; opacity:.18; mix-blend-mode:multiply; }
+  .ba__note{ position:absolute; font-size:clamp(16px,4.2vw,24px); color:rgba(16,16,26,.55); animation: baNote 14s linear infinite; }
+  .ba__note:nth-child(1){ left:8%; top:22%; animation-duration:16s;}
+  .ba__note:nth-child(2){ left:18%; top:55%; animation-duration:18s;}
+  .ba__note:nth-child(3){ left:36%; top:28%; animation-duration:22s;}
+  .ba__note:nth-child(4){ left:52%; top:44%; animation-duration:20s;}
+  .ba__note:nth-child(5){ left:66%; top:20%; animation-duration:26s;}
+  .ba__note:nth-child(6){ left:78%; top:58%; animation-duration:24s;}
+  .ba__note:nth-child(7){ left:88%; top:30%; animation-duration:28s;}
+  .ba__note:nth-child(8){ left:28%; top:70%; animation-duration:30s;}
+  .ba__note:nth-child(9){ left:60%; top:74%; animation-duration:32s;}
+  @keyframes baNote{0%{transform:translateY(0) translateX(0) rotate(0);opacity:.12}50%{opacity:.22}100%{transform:translateY(-80px) translateX(22px) rotate(8deg);opacity:.10}}
+
+  .ba__grain{ position:absolute; inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.20'/%3E%3C/svg%3E");
+    opacity:.08; mix-blend-mode:multiply;
+  }
+  .ba__vignette{ position:absolute; inset:0;
+    background: radial-gradient(900px 540px at 50% 0%, transparent 52%, rgba(16,16,26,.06) 100%);
+    opacity:.9;
+  }
+
+  /* Hero */
+  .ba__hero{ position:relative; z-index:1; padding-bottom:22px; }
+  .ba__topline{ display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    color:var(--muted); font-weight:800; margin-bottom:10px;
+  }
+  .ba__micro--brag{
+    padding:6px 10px; border-radius:999px;
+    background:rgba(255,255,255,.62);
+    border:1px solid var(--stroke);
+    box-shadow:var(--shadow2);
+    font-weight:900;
+  }
+  .ba__pill{
+    padding:8px 12px; border-radius:999px;
+    background:var(--glass);
+    border:1px solid var(--stroke);
+    box-shadow:var(--shadow2);
+    font-weight:950;
+  }
+  .ba__sep{ opacity:.55; }
+  .ba__micro{ opacity:.92; }
+
+  .ba__h1{
+    font-size:clamp(34px,9vw,56px);
+    line-height:1.02;
+    letter-spacing:-.035em;
+    margin:10px 0 12px;
+  }
+  .ba__ink{ color:rgba(16,16,26,.92); }
+  .ba__grad{
+    background:linear-gradient(90deg, var(--pink), var(--violet), var(--blue));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:0 12px 40px rgba(10,10,18,.10);
+  }
+
+  .ba__sub{
+    max-width:740px;
+    font-size:clamp(15px,4.1vw,19px);
+    line-height:1.62;
+    color:var(--muted);
+    margin:0 0 16px;
+  }
+
+  .ba__cta{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:10px;
+    margin:16px 0 10px;
+  }
+
+  .ba__btn{
+    display:inline-flex; align-items:center; justify-content:center;
+    text-decoration:none;
+    border-radius:20px;
+    padding:15px 16px;
+    min-height:56px;
+    font-weight:950;
+    letter-spacing:.01em;
+    border:1px solid var(--stroke);
+    background:var(--glass);
+    color:rgba(16,16,26,.88);
+    transition:transform .14s ease, box-shadow .14s ease, filter .14s ease;
+    box-shadow:var(--shadow2);
+    will-change:transform;
+  }
+  .ba__btn:hover{ transform:translateY(-1px); box-shadow:var(--shadow); }
+
+  .ba__btn--primary{
+    background:
+      linear-gradient(135deg,
+        rgba(242,183,214,.92),
+        rgba(91,60,255,.70),
+        rgba(122,168,255,.85));
+    border-color:rgba(16,16,26,.10);
+    color:#0e0e17;
+    filter:saturate(1.06);
+  }
+  .ba__btn--primary:hover{ filter:saturate(1.14); }
+  .ba__btn--ghost{ background:rgba(255,255,255,.64); }
+
+  /* Audio */
+  .ba__audio{ display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+  .ba__audioBtn{
+    display:flex; align-items:center; gap:10px;
+    border:1px solid var(--stroke);
+    background:rgba(255,255,255,.66);
+    border-radius:20px;
+    padding:12px 14px;
+    box-shadow:var(--shadow2);
+    cursor:pointer;
+    transition:transform .14s ease, box-shadow .14s ease;
+    text-align:left;
+  }
+  .ba__audioBtn:hover{ transform:translateY(-1px); box-shadow:var(--shadow); }
+  .ba__audioDot{
+    width:12px; height:12px; border-radius:999px;
+    background:linear-gradient(90deg,var(--pink),var(--violet),var(--blue));
+    box-shadow:0 0 0 6px rgba(242,183,214,.16);
+    flex:0 0 auto;
+  }
+  .ba__audioText{ font-weight:950; letter-spacing:.01em; }
+  .ba__audioSub{ color:var(--muted); font-weight:850; font-size:12px; margin-left:auto; }
+  .ba__audioHint{ color:rgba(16,16,26,.56); font-weight:650; font-size:12px; }
+
+  .ba__trust{ display:flex; gap:10px; flex-wrap:wrap; color:var(--muted); margin-top:10px; }
+  .ba__trustItem{ background:rgba(255,255,255,.62); border:1px solid var(--stroke); padding:10px 12px; border-radius:16px; }
+
+  .ba__divider{ margin-top:18px; height:1px; background:linear-gradient(90deg, transparent, rgba(16,16,26,.14), transparent); }
+
+  /* Sections (rest unchanged from your base) */
+  .ba__section{ position:relative; z-index:1; padding:28px 0; }
+  .ba__head{ max-width:860px; }
+  .ba__h2{ font-size:clamp(24px,6.8vw,38px); line-height:1.12; letter-spacing:-.02em; margin:0 0 10px; }
+  .ba__soft{ color:rgba(16,16,26,.70); }
+  .ba__p{ margin:0 0 10px; line-height:1.7; color:rgba(16,16,26,.78); font-size:16px; }
+  .ba__p--muted{ color:var(--muted); }
+
+  .ba__grid2{ display:grid; grid-template-columns:1fr; gap:12px; align-items:start; }
+
+  .ba__card, .ba__studio{
+    border-radius:var(--radius);
+    border:1px solid var(--stroke);
+    background:var(--glass2);
+    backdrop-filter:blur(12px);
+    box-shadow:var(--shadow2);
+    overflow:hidden;
+  }
+  .ba__cardInner, .ba__studioInner{ padding:16px; }
+  .ba__cardTitle, .ba__studioTitle{ font-weight:950; margin-bottom:8px; }
+
+  .ba__meter{ display:flex; gap:6px; height:22px; align-items:flex-end; }
+  .ba__bar{ width:10px; border-radius:999px;
+    background:linear-gradient(180deg, rgba(122,168,255,.75), rgba(91,60,255,.70), rgba(242,183,214,.75));
+    opacity:.9; animation: baBars 1.8s ease-in-out infinite;
+  }
+  .ba__bar:nth-child(1){ height:10px; animation-delay:0s;}
+  .ba__bar:nth-child(2){ height:18px; animation-delay:.1s;}
+  .ba__bar:nth-child(3){ height:14px; animation-delay:.2s;}
+  .ba__bar:nth-child(4){ height:22px; animation-delay:.3s;}
+  .ba__bar:nth-child(5){ height:13px; animation-delay:.4s;}
+  .ba__bar:nth-child(6){ height:19px; animation-delay:.5s;}
+  @keyframes baBars{0%,100%{transform:scaleY(1);opacity:.72}50%{transform:scaleY(1.2);opacity:.95}}
+
+  .ba__mini{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; color:rgba(16,16,26,.58); font-weight:750; }
+
+  .ba__quote{ margin-top:12px; padding:14px 14px 14px 16px; border-radius:20px; border:1px solid var(--stroke);
+    background:rgba(255,255,255,.62); box-shadow:var(--shadow2); display:flex; gap:10px;
+  }
+  .ba__quoteMark{ font-size:34px; line-height:1; color:rgba(16,16,26,.34); margin-top:-6px; }
+  .ba__quoteText{ color:rgba(16,16,26,.72); line-height:1.6; }
+
+  .ba__bullets{ display:grid; grid-template-columns:1fr; gap:12px; margin-top:14px; }
+  .ba__bullet{ border:1px solid var(--stroke); background:rgba(255,255,255,.62); border-radius:22px; padding:14px; display:flex; gap:12px; box-shadow:var(--shadow2); }
+  .ba__icon{ width:38px; height:38px; border-radius:14px; border:1px solid rgba(16,16,26,.10);
+    background:rgba(255,255,255,.72); display:flex; align-items:center; justify-content:center;
+    font-weight:950; color:rgba(16,16,26,.62); flex:0 0 auto;
+  }
+  .ba__bulletTitle{ font-weight:950; margin-bottom:4px; }
+  .ba__bulletText{ color:var(--muted); line-height:1.6; }
+
+  .ba__cards{ display:grid; grid-template-columns:1fr; gap:12px; margin-top:14px; }
+  .ba__opt{ border:1px solid var(--stroke); background:rgba(255,255,255,.62); border-radius:26px; padding:16px; box-shadow:var(--shadow2); }
+  .ba__optTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+  .ba__optTitle{ font-weight:950; }
+  .ba__optTag{ padding:6px 10px; border-radius:999px; border:1px solid rgba(16,16,26,.10); background:rgba(255,255,255,.68); font-weight:850; white-space:nowrap; }
+  .ba__optText{ margin:0; color:var(--muted); line-height:1.65; }
+
+  .ba__studio{
+    background:
+      radial-gradient(900px 380px at 20% 20%, rgba(242,183,214,.18), transparent 60%),
+      radial-gradient(900px 420px at 80% 60%, rgba(122,168,255,.14), transparent 62%),
+      rgba(255,255,255,.60);
+    box-shadow:var(--shadow);
+  }
+  .ba__studioText{ color:rgba(16,16,26,.74); line-height:1.65; }
+  .ba__studioRow{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .ba__chip{ padding:8px 10px; border-radius:999px; border:1px solid rgba(16,16,26,.10); background:rgba(255,255,255,.68); color:rgba(16,16,26,.74); font-weight:900; }
+
+  .ba__miniCallout{
+    margin-top:12px; padding:12px 14px; border-radius:20px; border:1px solid rgba(16,16,26,.10);
+    background:rgba(255,255,255,.62); color:rgba(16,16,26,.72);
+    display:flex; gap:10px; align-items:flex-start; line-height:1.6; box-shadow:var(--shadow2);
+  }
+  .ba__miniDot{ width:10px; height:10px; border-radius:50%; background:linear-gradient(180deg, var(--pink), var(--blue)); margin-top:6px; flex:0 0 auto; }
+
+  .ba__steps{ margin:14px 0 0; padding:0; list-style:none; display:grid; gap:10px; max-width:900px; }
+  .ba__step{ display:flex; gap:12px; align-items:flex-start; padding:14px; border-radius:24px; border:1px solid var(--stroke);
+    background:rgba(255,255,255,.62); box-shadow:var(--shadow2);
+  }
+  .ba__stepNum{ width:42px; height:42px; border-radius:16px; display:flex; align-items:center; justify-content:center;
+    background:rgba(122,168,255,.22); border:1px solid rgba(16,16,26,.10); font-weight:950; flex:0 0 auto;
+  }
+  .ba__stepTitle{ font-weight:950; margin-bottom:4px; }
+  .ba__stepText{ color:var(--muted); line-height:1.6; }
+
+  .ba__final{ position:relative; z-index:1; padding:40px 0 70px; }
+  .ba__finalInner{
+    border-radius:calc(var(--radius) + 6px);
+    border:1px solid rgba(16,16,26,.10);
+    background:
+      radial-gradient(900px 420px at 20% 30%, rgba(242,183,214,.24), transparent 60%),
+      radial-gradient(900px 420px at 75% 65%, rgba(122,168,255,.18), transparent 62%),
+      rgba(255,255,255,.68);
+    backdrop-filter:blur(14px);
+    box-shadow:var(--shadow);
+    padding:22px;
+    text-align:center;
+    overflow:hidden;
+  }
+  .ba__brand{ font-weight:950; letter-spacing:.06em; text-transform:uppercase; color:rgba(16,16,26,.56); margin-bottom:10px; }
+  .ba__finalTitle{ font-size:clamp(22px,6.6vw,40px); line-height:1.12; letter-spacing:-.02em; margin:0 0 10px; }
+  .ba__finalSub{ margin:0 0 16px; color:var(--muted); line-height:1.7; }
+  .ba__footnote{ margin-top:14px; color:rgba(16,16,26,.52); font-weight:750; font-size:13px; }
+
+  /* Scroll reveal */
+  .reveal{ opacity:0; transform:translateY(16px); transition:opacity .7s ease, transform .9s cubic-bezier(.2,.8,.2,1); }
+  .reveal.is-in{ opacity:1; transform:translateY(0); }
+
+  /* Desktop Enhancements */
+  @media (min-width: 860px){
+    .ba{ padding: clamp(42px, 6vw, 86px) 0 0; }
+    .ba__wrap{ padding:0 20px; }
+    .ba__cta{ grid-template-columns:auto auto; justify-content:flex-start; align-items:center; }
+    .ba__btn{ min-height:52px; padding:12px 18px; }
+    .ba__grid2{ grid-template-columns:1.15fr .85fr; gap:16px; }
+    .ba__bullets{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    .ba__cards{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    .ba__finalInner{ padding:26px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .ba__wave, .ba__mist, .ba__note, .ba__bar{ animation:none !important; }
+    .reveal{ transition:none !important; opacity:1; transform:none; }
+  }
+</style>
+
+<script>
+  (function(){
+    const root = document.querySelector('[data-ba]');
+    if(!root) return;
+
+    // Scroll reveal
+    const items = root.querySelectorAll('.reveal');
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){
+          e.target.classList.add('is-in');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.14, rootMargin: '0px 0px -10% 0px' });
+    items.forEach(el=>io.observe(el));
+
+    // Gentle parallax for waves
+    const waves = root.querySelectorAll('.ba__wave');
+    let raf = null;
+    function onScroll(){
+      if(raf) return;
+      raf = requestAnimationFrame(()=>{
+        raf = null;
+        const y = window.scrollY || 0;
+        const factor = Math.min(1, y / 900);
+        const a = factor * 10;
+        const b = factor * 14;
+        const c = factor * 8;
+        if(waves[0]) waves[0].style.transform = `translateY(${a}px) translateX(${a*0.7}px)`;
+        if(waves[1]) waves[1].style.transform = `translateY(${b}px) translateX(${-b*0.6}px)`;
+        if(waves[2]) waves[2].style.transform = `translateY(${c}px) translateX(${c*0.5}px)`;
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive:true });
+    onScroll();
+
+    // Audio preview (click to play/pause) + auto-stop after N seconds
+    const audioWrap = root.querySelector('[data-ba-audio]');
+    if(audioWrap){
+      const btn = audioWrap.querySelector('.ba__audioBtn');
+      const audio = audioWrap.querySelector('audio');
+      const sub = audioWrap.querySelector('.ba__audioSub');
+
+      const baseSubLabel = {{ section.settings.audio_sub_label | default: 'Preview • 12s' | json }};
+      const previewSeconds = Math.max(1, parseInt(audioWrap.getAttribute('data-preview-seconds') || '12', 10));
+      const previewLabel = `Preview • ${previewSeconds}s`;
+
+      if(sub) sub.textContent = previewLabel;
+
+      if(btn && audio && sub){
+        let isPlaying = false;
+        let stopTimer = null;
+
+        function clearTimer(){
+          if(stopTimer){ clearTimeout(stopTimer); stopTimer = null; }
+        }
+
+        function setState(playing){
+          isPlaying = playing;
+          btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+          sub.textContent = playing ? 'Playing…' : previewLabel;
+        }
+
+        function stopPlayback(){
+          clearTimer();
+          audio.pause();
+          try{ audio.currentTime = 0; }catch(e){}
+          setState(false);
+        }
+
+        btn.addEventListener('click', async ()=>{
+          try{
+            if(!isPlaying){
+              await audio.play();
+              setState(true);
+              clearTimer();
+              stopTimer = setTimeout(()=>{ stopPlayback(); }, previewSeconds * 1000);
+            }else{
+              stopPlayback();
+            }
+          }catch(e){
+            stopPlayback();
+          }
+        });
+
+        audio.addEventListener('ended', ()=> stopPlayback());
+        audio.addEventListener('pause', ()=> { if(isPlaying) setState(false); });
+      }
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Beat Again WOW",
+  "settings": [
+    {
+      "type": "url",
+      "id": "primary_cta_url",
+      "label": "Primary CTA Link",
+      "default": "/collections/all"
+    },
+    {
+      "type": "text",
+      "id": "primary_cta_label",
+      "label": "Primary CTA Button Text",
+      "default": "Signature erstellen"
+    },
+    {
+      "type": "text",
+      "id": "secondary_cta_label",
+      "label": "Secondary CTA Button Text",
+      "default": "So klingt es"
+    },
+    {
+      "type": "text",
+      "id": "final_cta_label",
+      "label": "Final CTA Button Text",
+      "default": "Jetzt Signature erstellen"
+    },
+    {
+      "type": "text",
+      "id": "preview_audio_url",
+      "label": "MP3 URL oder Asset-Name",
+      "default": "gott.mp3"
+    },
+    {
+      "type": "range",
+      "id": "preview_seconds",
+      "label": "Preview-Laenge (Sek.)",
+      "min": 6,
+      "max": 20,
+      "step": 1,
+      "default": 12
+    },
+    {
+      "type": "text",
+      "id": "audio_button_label",
+      "label": "Audio Button Text",
+      "default": "Play Signature"
+    },
+    {
+      "type": "text",
+      "id": "audio_sub_label",
+      "label": "Audio Sub Text (Fallback)",
+      "default": "Preview • 12s"
+    },
+    {
+      "type": "color",
+      "id": "color_pink",
+      "label": "Sanftes Rosa",
+      "default": "#F2B7D6"
+    },
+    {
+      "type": "color",
+      "id": "color_violet",
+      "label": "Tiefes Violett",
+      "default": "#5B3CFF"
+    },
+    {
+      "type": "color",
+      "id": "color_blue",
+      "label": "Kuehles Blau",
+      "default": "#7AA8FF"
+    }
+  ],
+  "presets": [
+    { "name": "Beat Again WOW" }
+  ]
+}
+{% endschema %}

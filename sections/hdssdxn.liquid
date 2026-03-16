@@ -1,0 +1,467 @@
+{% comment %}
+  Section: Premium Song Pro
+  - Purpose: Produkt-Erlebnis + Briefing-Formular (Add to Cart) in Premium-Optik
+  - Psychologie: Social Proof, Garantie, mikro Reassurance, sanfter Progress
+  - Voll editierbar: Texte, Farben, Bilder, Icons, Layout-Toggles
+  - Hinweis: Datei-Upload nativ nicht supported -> Cloud-Link/extra_html nutzen
+{% endcomment %}
+
+<section class="psp"
+  style="
+    --psp-bg1: {{ section.settings.bg_from }};
+    --psp-bg2: {{ section.settings.bg_mid }};
+    --psp-bg3: {{ section.settings.bg_to }};
+    --psp-txt: {{ section.settings.text_color }};
+    --psp-muted: {{ section.settings.muted_color }};
+    --psp-accent: {{ section.settings.accent }};
+    --psp-card: {{ section.settings.card_bg }};
+  "
+  aria-label="{{ section.settings.title | escape }}"
+>
+  <div class="psp__wrap">
+    <!-- Hero -->
+    <header class="psp__hero">
+      {% if section.settings.eyebrow != blank %}<span class="psp__eyebrow">{{ section.settings.eyebrow }}</span>{% endif %}
+      <h1 class="psp__title">{{ section.settings.title }}</h1>
+      {% if section.settings.subtitle != blank %}<p class="psp__subtitle">{{ section.settings.subtitle }}</p>{% endif %}
+
+      {% if section.settings.show_trustbar %}
+      <div class="psp__trustbar" role="list" aria-label="Sicherheit & Vorteile">
+        <div class="psp__trustitem" role="listitem">{{ section.settings.trust_item_1 }}</div>
+        <div class="psp__trustitem" role="listitem">{{ section.settings.trust_item_2 }}</div>
+        <div class="psp__trustitem" role="listitem">{{ section.settings.trust_item_3 }}</div>
+      </div>
+      {% endif %}
+    </header>
+
+    <!-- Social Proof -->
+    {% if section.settings.show_social_proof and section.blocks.size > 0 %}
+      <div class="psp__social">
+        {% if section.settings.social_title != blank %}<h2 class="psp__h2">{{ section.settings.social_title }}</h2>{% endif %}
+        <div class="psp__grid psp__grid--benefits">
+          {% for block in section.blocks %}
+            {% if block.type == 'benefit' %}
+              <article class="psp-card">
+                {% if block.settings.icon_source == 'image' and block.settings.icon_image != blank %}
+                  <div class="psp-card__icon">
+                    <img src="{{ block.settings.icon_image | image_url: width: 88 }}" alt="{{ block.settings.title | escape }}" loading="lazy" width="44" height="44">
+                  </div>
+                {% elsif block.settings.icon_source == 'svg' and block.settings.icon_svg != blank %}
+                  <div class="psp-card__icon">{{ block.settings.icon_svg }}</div>
+                {% endif %}
+                <h3 class="psp-card__title">{{ block.settings.title }}</h3>
+                <p class="psp-card__text">{{ block.settings.text }}</p>
+                {% if block.settings.kicker != blank %}<div class="psp-card__kicker">{{ block.settings.kicker }}</div>{% endif %}
+              </article>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Media + Product Form -->
+    <div class="psp__panel">
+      <div class="psp__left">
+        {% if section.settings.media_heading != blank %}
+          <h3 class="psp__h3">{{ section.settings.media_heading }}</h3>
+        {% endif %}
+
+        <div class="psp-media">
+          {% if section.settings.media_mode == 'product' and product and product.featured_media %}
+            <img src="{{ product.featured_media | image_url: width: 1200 }}" alt="{{ product.title | escape }}" loading="lazy">
+          {% elsif section.settings.media_mode == 'custom' and section.settings.media_image != blank %}
+            <img src="{{ section.settings.media_image | image_url: width: 1200 }}" alt="{{ section.settings.media_alt | escape }}" loading="lazy">
+          {% endif %}
+        </div>
+
+        {% if section.settings.secondary_image != blank %}
+          <div class="psp-media psp-media--secondary">
+            <img src="{{ section.settings.secondary_image | image_url: width: 1200 }}" alt="{{ section.settings.secondary_alt | escape }}" loading="lazy">
+          </div>
+        {% endif %}
+
+        {% if section.settings.desc_source == 'product' and product and product.description != blank %}
+          <div class="psp-desc rte">{{ product.description }}</div>
+        {% elsif section.settings.desc_source == 'custom' and section.settings.custom_desc != blank %}
+          <div class="psp-desc rte">{{ section.settings.custom_desc }}</div>
+        {% endif %}
+
+        {% if section.settings.show_guarantee %}
+          <div class="psp-guarantee">
+            <div class="psp-guarantee__title">{{ section.settings.guarantee_title }}</div>
+            <p class="psp-guarantee__text">{{ section.settings.guarantee_text }}</p>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="psp__right">
+        <div class="psp-form">
+          {% if section.settings.form_title != blank %}<h3 class="psp__h3">{{ section.settings.form_title }}</h3>{% endif %}
+
+          {% form 'product', product, id: 'psp-product-form', class: 'psp-form__el' %}
+            {% if form.errors %}
+              <div class="psp-alert psp-alert--error" role="alert">
+                <ul>
+                  {% for field in form.errors %}
+                    <li>{{ form.errors.translated_fields[field] | capitalize }} – {{ form.errors.messages[field] }}</li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+
+            {% if product and product.has_only_default_variant == false %}
+              <label class="psp-label" for="psp-variant">{{ section.settings.label_variant }}</label>
+              <select id="psp-variant" class="psp-input" name="id" aria-label="{{ section.settings.label_variant }}">
+                {% for variant in product.variants %}
+                  {% if variant.available %}
+                    <option value="{{ variant.id }}">{{ variant.title }} — {{ variant.price | money }}</option>
+                  {% else %}
+                    <option value="{{ variant.id }}" disabled>{{ variant.title }} — {{ 'products.product.sold_out' | t }}</option>
+                  {% endif %}
+                {% endfor %}
+              </select>
+            {% elsif product %}
+              <input type="hidden" name="id" value="{{ product.variants.first.id }}">
+            {% endif %}
+
+            <label class="psp-label" for="psp-song-name">{{ section.settings.label_song_name }}</label>
+            <input class="psp-input" id="psp-song-name" type="text" name="properties[Songname]" placeholder="{{ section.settings.placeholder_song_name }}" {% if section.settings.song_required %}required{% endif %}>
+
+            <label class="psp-label" for="psp-song-link">{{ section.settings.label_song_link }}</label>
+            <input class="psp-input" id="psp-song-link" type="url" name="properties[Songlink]" placeholder="{{ section.settings.placeholder_song_link }}">
+
+            <label class="psp-label" for="psp-notes">{{ section.settings.label_wishes }}</label>
+            <textarea class="psp-input psp-textarea" id="psp-notes" name="properties[Wünsche & Ideen]" rows="5" placeholder="{{ section.settings.placeholder_wishes }}"></textarea>
+
+            <label class="psp-label" for="psp-ref">{{ section.settings.label_ref }}</label>
+            <input class="psp-input" id="psp-ref" type="url" name="properties[Referenz-Link]" placeholder="{{ section.settings.placeholder_ref }}">
+
+            {% if section.settings.show_deadline %}
+              <label class="psp-label" for="psp-deadline">{{ section.settings.label_deadline }}</label>
+              <input class="psp-input" id="psp-deadline" type="date" name="properties[Wunschtermin]">
+            {% endif %}
+
+            {% if section.settings.show_email %}
+              <label class="psp-label" for="psp-email">{{ section.settings.label_email }}</label>
+              <input class="psp-input" id="psp-email" type="email" name="properties[E-Mail]" placeholder="{{ section.settings.placeholder_email }}">
+            {% endif %}
+
+            {% if section.settings.extra_html != blank %}
+              <div class="psp-extra">{{ section.settings.extra_html }}</div>
+            {% endif %}
+
+            <div class="psp-inline">
+              {% if section.settings.show_qty %}
+                <div class="psp-qty">
+                  <label class="psp-label" for="quantity">{{ section.settings.label_qty }}</label>
+                  <input class="psp-input" id="quantity" name="quantity" type="number" value="1" min="1" inputmode="numeric">
+                </div>
+              {% endif %}
+
+              {% if product %}
+                <div class="psp-price" aria-live="polite">
+                  <span class="psp-price__now">{{ product.price | money }}</span>
+                  {% if product.compare_at_price > product.price %}<span class="psp-price__was">{{ product.compare_at_price | money }}</span>{% endif %}
+                  {% if section.settings.price_hint != blank %}<div class="psp-price__hint">{{ section.settings.price_hint }}</div>{% endif %}
+                </div>
+              {% endif %}
+            </div>
+
+            {% if section.settings.show_consent %}
+              <label class="psp-check">
+                <input type="checkbox" name="properties[Einwilligung]" required>
+                <span>{{ section.settings.consent_text }}</span>
+              </label>
+            {% endif %}
+
+            <button class="psp-btn" type="submit" name="add" aria-label="{{ section.settings.btn_text }}">
+              <span>{{ section.settings.btn_text }}</span>
+              {% if section.settings.btn_sub != blank %}<em class="psp-btn__sub">{{ section.settings.btn_sub }}</em>{% endif %}
+            </button>
+
+            {% if section.settings.reassure_line != blank %}
+              <p class="psp-reassure">{{ section.settings.reassure_line }}</p>
+            {% endif %}
+          {% endform %}
+
+          {% if section.settings.trust_badge != blank %}
+            <p class="psp-trust">{{ section.settings.trust_badge }}</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Visual Box -->
+    {% if section.settings.show_bottom_box %}
+      <div class="psp-bottom">
+        <div class="psp-bottom__card">
+          {% if section.settings.bottom_image != blank %}
+            <img class="psp-bottom__img" src="{{ section.settings.bottom_image | image_url: width: 1400 }}" alt="{{ section.settings.bottom_alt | escape }}" loading="lazy">
+          {% endif %}
+          <div class="psp-bottom__content">
+            <h3 class="psp-bottom__title">{{ section.settings.bottom_title }}</h3>
+            <p class="psp-bottom__text">{{ section.settings.bottom_text }}</p>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <style>
+    /* Base / Background: sanft, luftig, Premium */
+    .psp{
+      color: var(--psp-txt);
+      background:
+        radial-gradient(900px 540px at 12% -12%, color-mix(in oklab, var(--psp-bg2) 35%, white) 0%, transparent 62%),
+        radial-gradient(900px 540px at 88% 0%, color-mix(in oklab, var(--psp-bg3) 35%, white) 0%, transparent 62%),
+        linear-gradient(180deg, var(--psp-bg1), var(--psp-bg2) 42%, var(--psp-bg3));
+      padding: clamp(28px, 4vw, 56px) 0 72px;
+    }
+    .psp__wrap{ width:min(1180px, 92%); margin:0 auto; }
+
+    /* Hero */
+    .psp__eyebrow{ display:block; text-align:center; font-weight:700; letter-spacing:.12em; text-transform:uppercase; opacity:.72; }
+    .psp__title{ text-align:center; font-weight:900; font-size:clamp(32px,5.2vw,66px); line-height:1.04; margin:.2em 0 .15em; letter-spacing:.2px; }
+    .psp__subtitle{ text-align:center; font-size:clamp(16px,2.2vw,22px); opacity:.86; margin:0 0 1.2rem; }
+
+    /* Trustbar (Reassurance) */
+    .psp__trustbar{
+      margin:10px auto 0; display:flex; gap:10px; flex-wrap:wrap; justify-content:center;
+    }
+    .psp__trustitem{
+      font-weight:700; font-size:.92rem; padding:8px 12px; border-radius:999px;
+      border:1px solid color-mix(in oklab, var(--psp-accent) 15%, #E8EAFB);
+      background: color-mix(in oklab, var(--psp-card) 96%, white 4%);
+      box-shadow: 0 6px 18px rgba(23,26,50,.05);
+    }
+
+    /* Benefit Cards */
+    .psp__h2{ text-align:center; font-size: clamp(22px,3vw,32px); margin: 18px 0 16px; }
+    .psp__grid{ display:grid; gap:16px; }
+    .psp__grid--benefits{ grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .psp-card{
+      background: color-mix(in oklab, var(--psp-card) 96%, white 4%);
+      border: 1px solid color-mix(in oklab, var(--psp-accent) 14%, #e7e7e7);
+      border-radius: 22px; padding: 20px 18px;
+      box-shadow: 0 12px 28px rgba(23, 26, 50, .06);
+    }
+    .psp-card__icon{ width:46px; height:46px; display:grid; place-items:center; margin-bottom:12px; opacity:.96; }
+    .psp-card__title{ margin:0 0 6px; font-weight:800; font-size:1.06rem; letter-spacing:.1px; }
+    .psp-card__text{ margin:0; color: var(--psp-muted); }
+    .psp-card__kicker{ margin-top:10px; font-size:.88rem; font-weight:700; opacity:.75; }
+
+    /* Panel */
+    .psp__panel{ display:grid; gap:26px; margin-top:28px; grid-template-columns: 1fr; }
+    @media (min-width: 980px){ .psp__panel{ grid-template-columns: 1fr 1fr; } }
+
+    .psp__left .psp__h3{ margin: 0 0 10px; font-size: 1.08rem; font-weight:800; opacity:.92; }
+    .psp-media{
+      overflow:hidden; border-radius:26px;
+      border:1px solid color-mix(in oklab, var(--psp-accent) 12%, #e9e9f4);
+      background:white; box-shadow:0 14px 34px rgba(23,26,50,.07); margin-bottom:14px;
+      backdrop-filter: saturate(1.1);
+    }
+    .psp-media img{ width:100%; height:auto; display:block; }
+    .psp-media--secondary{ opacity:.98; }
+
+    .psp-desc{
+      margin-top:10px; background:white; border-radius:18px; padding:16px 18px;
+      border:1px solid #edf0ff; box-shadow:0 10px 24px rgba(23,26,50,.05)
+    }
+
+    /* Guarantee slab */
+    .psp-guarantee{
+      margin-top:14px; border-radius:18px; padding:14px 16px;
+      background: linear-gradient(180deg, color-mix(in oklab, var(--psp-bg2) 65%, #fff), var(--psp-bg3));
+      border:1px solid color-mix(in oklab, var(--psp-accent) 16%, #e7e7ff);
+      box-shadow: 0 10px 26px rgba(23,26,50,.06);
+    }
+    .psp-guarantee__title{ font-weight:900; margin:0 0 4px; }
+    .psp-guarantee__text{ margin:0; color: var(--psp-muted); }
+
+    /* Form */
+    .psp__right .psp__h3{ margin:0 0 12px; font-weight:900; }
+    .psp-form{
+      background: white;
+      border:1px solid color-mix(in oklab, var(--psp-accent) 18%, #e6e6ef);
+      border-radius: 26px;
+      box-shadow: 0 14px 38px rgba(23,26,50,.09);
+      padding: clamp(18px, 3vw, 28px);
+    }
+    .psp-label{ display:block; font-weight:700; margin:16px 0 6px; }
+    .psp-input{
+      width:100%; border-radius:14px; padding:14px 15px;
+      border:1px solid color-mix(in oklab, var(--psp-accent) 22%, #cfd3f3);
+      background:#fff; outline:none; transition:border-color .2s, box-shadow .2s;
+    }
+    .psp-input:focus{ border-color: var(--psp-accent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--psp-accent) 25%, transparent); }
+    .psp-textarea{ min-height:140px; resize:vertical; }
+
+    .psp-inline{ display:flex; gap:14px; align-items:flex-end; margin-top:8px; }
+    .psp-qty{ flex:0 0 140px; }
+    .psp-price{ margin-left:auto; text-align:right; }
+    .psp-price__now{ font-weight:900; font-size: 1.22rem; }
+    .psp-price__was{ margin-left:8px; text-decoration:line-through; opacity:.55; }
+    .psp-price__hint{ font-size:.85rem; color: var(--psp-muted); margin-top:2px; }
+
+    .psp-check{ display:flex; gap:10px; align-items:flex-start; margin:14px 0 0; font-size:.95rem; }
+    .psp-check input{ margin-top:4px; }
+    .psp-alert{ padding:12px 14px; border-radius:12px; margin-bottom:12px; font-weight:600; }
+    .psp-alert--error{ background:#fff3f3; border:1px solid #ffd2d2; }
+
+    .psp-btn{
+      width:100%; margin-top:16px; border:0; cursor:pointer; font-weight:900;
+      padding:16px 18px; border-radius:16px; color:#fff;
+      background: linear-gradient(90deg, color-mix(in oklab, var(--psp-accent) 86%, #fff), var(--psp-bg3));
+      box-shadow: 0 14px 32px color-mix(in oklab, var(--psp-accent) 28%, transparent);
+      transition: transform .05s ease, filter .2s ease;
+    }
+    .psp-btn:hover{ filter: brightness(1.035); }
+    .psp-btn:active{ transform: translateY(1px); }
+    .psp-btn__sub{ display:block; font-style:normal; font-weight:700; opacity:.85; font-size:.9rem; }
+
+    .psp-reassure{ text-align:center; margin:10px 0 0; font-size:.92rem; color:var(--psp-muted); }
+
+    .psp-trust{
+      text-align:center; font-weight:900; margin-top:12px;
+      background: linear-gradient(90deg, color-mix(in oklab, var(--psp-accent) 40%, #6fb7ff), var(--psp-bg2));
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+
+    /* Bottom box */
+    .psp-bottom{ margin-top:28px; }
+    .psp-bottom__card{
+      display:grid; gap:14px; grid-template-columns: 1fr;
+      padding:16px; border-radius:22px; background:white;
+      border:1px solid color-mix(in oklab, var(--psp-accent) 14%, #e9e9f4);
+      box-shadow:0 12px 28px rgba(23,26,50,.07);
+    }
+    @media (min-width: 860px){
+      .psp-bottom__card{ grid-template-columns: 2fr 3fr; align-items:center; }
+    }
+    .psp-bottom__img{ width:100%; height:auto; border-radius:16px; display:block; }
+    .psp-bottom__title{ margin:0 0 6px; font-weight:900; font-size:1.12rem; }
+    .psp-bottom__text{ margin:0; color: var(--psp-muted); }
+
+    .rte p{ margin:0 0 .6em; }
+  </style>
+</section>
+
+{% schema %}
+{
+  "name": "Premium Song Pro",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Limitierte Slots · Studio-Qualität" },
+    { "type": "text", "id": "title", "label": "Titel", "default": "Dein persönlicher Song" },
+    { "type": "text", "id": "subtitle", "label": "Untertitel", "default": "Erst sehen, was du bekommst – dann personalisieren & in den Warenkorb." },
+
+    { "type": "checkbox", "id": "show_trustbar", "label": "Trustbar anzeigen", "default": true },
+    { "type": "text", "id": "trust_item_1", "label": "Trustbar Punkt 1", "default": "100% Vertraulich" },
+    { "type": "text", "id": "trust_item_2", "label": "Trustbar Punkt 2", "default": "Studio-Mix & Master" },
+    { "type": "text", "id": "trust_item_3", "label": "Trustbar Punkt 3", "default": "Schnelle Abstimmung" },
+
+    { "type": "checkbox", "id": "show_social_proof", "label": "„Was du bekommst“/Social-Proof-Kacheln anzeigen", "default": true },
+    { "type": "text", "id": "social_title", "label": "Überschrift Benefits", "default": "Was du bekommst" },
+
+    { "type": "text", "id": "media_heading", "label": "Medien-Überschrift links", "default": "Einblick & Details" },
+    { "type": "select", "id": "media_mode", "label": "Hauptbild-Quelle", "default": "product", "options": [
+      { "value": "product", "label": "Produkt – Featured Media" },
+      { "value": "custom", "label": "Eigenes Bild" }
+    ]},
+    { "type": "image_picker", "id": "media_image", "label": "Eigenes Hauptbild (falls oben 'Eigenes Bild')" },
+    { "type": "text", "id": "media_alt", "label": "Alt-Text Hauptbild", "default": "Produktvorschau" },
+    { "type": "image_picker", "id": "secondary_image", "label": "Optionales zweites Bild" },
+    { "type": "text", "id": "secondary_alt", "label": "Alt-Text zweites Bild", "default": "Weitere Vorschau" },
+
+    { "type": "select", "id": "desc_source", "label": "Beschreibung-Quelle", "default": "product", "options": [
+      { "value": "product", "label": "Produktbeschreibung" },
+      { "value": "custom", "label": "Eigene Beschreibung (unten)" }
+    ]},
+    { "type": "richtext", "id": "custom_desc", "label": "Eigene Beschreibung", "default": "<p>Premium-Personalisierung auf Studio-Niveau in hellblau/hellviolett/hellrosa.</p>" },
+
+    { "type": "checkbox", "id": "show_guarantee", "label": "Garantie-Box anzeigen", "default": true },
+    { "type": "text", "id": "guarantee_title", "label": "Garantie Titel", "default": "Zufriedenheits-Garantie" },
+    { "type": "text", "id": "guarantee_text", "label": "Garantie Text", "default": "Wir stimmen mit dir ab, bis der Song sich richtig anfühlt." },
+
+    { "type": "text", "id": "form_title", "label": "Formular-Überschrift", "default": "Briefing & Bestellung" },
+    { "type": "text", "id": "label_variant", "label": "Label: Variante", "default": "Wähle dein Paket" },
+
+    { "type": "text", "id": "label_song_name", "label": "Label: Songname", "default": "Songname / Wunsch-Titel" },
+    { "type": "text", "id": "placeholder_song_name", "label": "Platzhalter: Songname", "default": "z. B. \"Unser Hochzeitssong\"" },
+    { "type": "checkbox", "id": "song_required", "label": "Songname Pflichtfeld", "default": true },
+
+    { "type": "text", "id": "label_song_link", "label": "Label: Referenzsong-Link", "default": "Referenzsong (YouTube, Spotify, SoundCloud)" },
+    { "type": "text", "id": "placeholder_song_link", "label": "Platzhalter: Songlink", "default": "https://…" },
+
+    { "type": "text", "id": "label_wishes", "label": "Label: Wünsche/Ideen", "default": "Deine Wünsche & Ideen" },
+    { "type": "text", "id": "placeholder_wishes", "label": "Platzhalter: Wünsche", "default": "Stimmung, Anlass, Tempo, Instrumente, Textwünsche …" },
+
+    { "type": "text", "id": "label_ref", "label": "Label: Referenz-Link", "default": "Cloud-Link (Dropbox/Drive) für Aufnahmen/Texte" },
+    { "type": "text", "id": "placeholder_ref", "label": "Platzhalter: Referenz-Link", "default": "https://drive.google.com/…" },
+
+    { "type": "checkbox", "id": "show_deadline", "label": "Wunschtermin anzeigen", "default": true },
+    { "type": "text", "id": "label_deadline", "label": "Label: Wunschtermin", "default": "Wunschtermin" },
+
+    { "type": "checkbox", "id": "show_email", "label": "E-Mail-Feld anzeigen (als Property)", "default": false },
+    { "type": "text", "id": "label_email", "label": "Label: E-Mail", "default": "E-Mail für Rückfragen" },
+    { "type": "text", "id": "placeholder_email", "label": "Platzhalter: E-Mail", "default": "dein@email.de" },
+
+    { "type": "checkbox", "id": "show_qty", "label": "Mengenfeld anzeigen", "default": true },
+    { "type": "text", "id": "label_qty", "label": "Label: Menge", "default": "Menge" },
+
+    { "type": "checkbox", "id": "show_consent", "label": "DSGVO-Checkbox zeigen", "default": true },
+    { "type": "richtext", "id": "consent_text", "label": "DSGVO-Hinweis", "default": "<p>Ich stimme der Verarbeitung meiner Daten gemäß Datenschutzerklärung zu.</p>" },
+
+    { "type": "text", "id": "btn_text", "label": "Button-Text", "default": "In den Warenkorb" },
+    { "type": "text", "id": "btn_sub", "label": "Button Unterzeile", "default": "Jetzt sichern – begrenzte Slots" },
+    { "type": "text", "id": "reassure_line", "label": "Reassurance unter Button", "default": "Kein Risiko: Individuelle Abstimmung inklusive." },
+    { "type": "text", "id": "price_hint", "label": "Kleiner Hinweis unter Preis", "default": "inkl. MwSt." },
+
+    { "type": "text", "id": "trust_badge", "label": "Trust-Badge unten", "default": "Sichere Zahlung · Premium-Produktion" },
+
+    { "type": "checkbox", "id": "show_bottom_box", "label": "Unteres Bild-Kästchen anzeigen", "default": true },
+    { "type": "image_picker", "id": "bottom_image", "label": "Unteres Bild" },
+    { "type": "text", "id": "bottom_alt", "label": "Alt-Text unteres Bild", "default": "Behind the scenes" },
+    { "type": "text", "id": "bottom_title", "label": "Überschrift unten", "default": "Blick ins Studio" },
+    { "type": "text", "id": "bottom_text", "label": "Text unten", "default": "Dein Song entsteht in professioneller Umgebung – mit Liebe zum Detail." },
+
+    { "type": "html", "id": "extra_html", "label": "Zusatz-HTML (z. B. Upload-App-Widget)", "default": "<!-- optional: Upload Widget hier -->" },
+
+    { "type": "color", "id": "bg_from", "label": "Hintergrund: Hellblau", "default": "#F2F7FF" },
+    { "type": "color", "id": "bg_mid", "label": "Hintergrund: Hellviolett", "default": "#F2EAFF" },
+    { "type": "color", "id": "bg_to", "label": "Hintergrund: Hellrosa", "default": "#FFEFF6" },
+    { "type": "color", "id": "accent", "label": "Akzent (Violett-Blau)", "default": "#6E7BFF" },
+    { "type": "color", "id": "card_bg", "label": "Kartenhintergrund", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Textfarbe", "default": "#141624" },
+    { "type": "color", "id": "muted_color", "label": "Sekundärtext", "default": "#6B6F85" }
+  ],
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "Benefit",
+      "settings": [
+        { "type": "select", "id": "icon_source", "label": "Icon-Quelle", "default": "svg", "options": [
+          { "value": "svg", "label": "SVG Code" },
+          { "value": "image", "label": "Bild (PNG/JPG/SVG)" }
+        ]},
+        { "type": "html", "id": "icon_svg", "label": "Icon (SVG)", "default": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M12 2v20M19 8l-7 6-7-6\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>" },
+        { "type": "image_picker", "id": "icon_image", "label": "Icon-Bild" },
+        { "type": "text", "id": "title", "label": "Titel", "default": "Individuell komponiert" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Studio-Qualität, maßgeschneidert – Hellblau/Hellviolett/Hellrosa Premium-Branding." },
+        { "type": "text", "id": "kicker", "label": "Kleiner Zusatz (optional)", "default": "Über 500+ begeisterte Kund:innen" }
+      ]
+    }
+  ],
+  "max_blocks": 10,
+  "presets": [
+    {
+      "name": "Premium Song",
+      "blocks": [
+        { "type": "benefit", "settings": { "title": "Individuell komponiert", "text": "Von Profi-Producer:innen nach deinem Briefing.", "kicker": "Handgemacht für deinen Anlass" } },
+        { "type": "benefit", "settings": { "title": "Studio-Mix & Master", "text": "Glasklarer Sound – bereit für Streaming & Events.", "kicker": "Radio-Ready Qualität" } },
+        { "type": "benefit", "settings": { "title": "100% Vertraulich", "text": "Diskret & sicher – deine Daten bleiben privat.", "kicker": "DSGVO-konform" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,400 @@
+{% comment %}
+  Section: Song Page Classic
+  - Layout wie im Screenshot (Vorversion)
+  - Benefits-Zeile, 2-Spalten-Layout: links Media + Info-Karten, rechts Formular + kleines Bild unten
+  - Produkt-Form (form 'product') legt Artikel mit Properties in den Warenkorb
+  - Voll editierbar (Texte, Farben, Bilder, Icons)
+{% endcomment %}
+
+<section class="spc"
+  style="
+    --spc-bg1: {{ section.settings.bg_from }};
+    --spc-bg2: {{ section.settings.bg_mid }};
+    --spc-bg3: {{ section.settings.bg_to }};
+    --spc-txt: {{ section.settings.text_color }};
+    --spc-muted: {{ section.settings.muted_color }};
+    --spc-accent: {{ section.settings.accent }};
+    --spc-card: {{ section.settings.card_bg }};
+  "
+  aria-label="{{ section.settings.title | escape }}"
+>
+  <div class="spc__wrap">
+    <!-- HERO -->
+    <header class="spc__hero">
+      {% if section.settings.eyebrow != blank %}<span class="spc__eyebrow">{{ section.settings.eyebrow }}</span>{% endif %}
+      <h1 class="spc__title">{{ section.settings.title }}</h1>
+      {% if section.settings.subtitle != blank %}<p class="spc__subtitle">{{ section.settings.subtitle }}</p>{% endif %}
+    </header>
+
+    <!-- BENEFITS -->
+    {% if section.settings.benefits_title != blank %}
+      <h2 class="spc__h2">{{ section.settings.benefits_title }}</h2>
+    {% endif %}
+    <div class="spc__grid spc__grid--benefits">
+      {% for block in section.blocks %}
+        {% if block.type == 'benefit' %}
+          <article class="spc-card">
+            {% if block.settings.icon_source == 'image' and block.settings.icon_image != blank %}
+              <div class="spc-card__icon"><img src="{{ block.settings.icon_image | image_url: width: 88 }}" alt="{{ block.settings.title | escape }}" width="44" height="44" loading="lazy"></div>
+            {% elsif block.settings.icon_source == 'svg' and block.settings.icon_svg != blank %}
+              <div class="spc-card__icon">{{ block.settings.icon_svg }}</div>
+            {% endif %}
+            <h3 class="spc-card__title">{{ block.settings.title }}</h3>
+            <p class="spc-card__text">{{ block.settings.text }}</p>
+          </article>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <!-- TWO COLUMNS -->
+    <div class="spc__panel">
+      <!-- LEFT -->
+      <div class="spc__left">
+        {% if section.settings.media_heading != blank %}
+          <h3 class="spc__h3">{{ section.settings.media_heading }}</h3>
+        {% endif %}
+
+        <div class="spc-media">
+          {% if section.settings.media_mode == 'product' and product and product.featured_media %}
+            <img src="{{ product.featured_media | image_url: width: 1200 }}" alt="{{ product.title | escape }}" loading="lazy">
+          {% elsif section.settings.media_mode == 'custom' and section.settings.media_image != blank %}
+            <img src="{{ section.settings.media_image | image_url: width: 1200 }}" alt="{{ section.settings.media_alt | escape }}" loading="lazy">
+          {% endif %}
+        </div>
+
+        <!-- INFO CARDS -->
+        {% for block in section.blocks %}
+          {% if block.type == 'left_text' %}
+            <article class="spc-info spc-info--text">
+              {% if block.settings.title != blank %}<h4 class="spc-info__title">{{ block.settings.title }}</h4>{% endif %}
+              <div class="rte spc-info__body">{{ block.settings.text }}</div>
+            </article>
+          {% endif %}
+
+          {% if block.type == 'left_bullets' %}
+            <article class="spc-info spc-info--bullets">
+              {% if block.settings.title != blank %}<h4 class="spc-info__title">{{ block.settings.title }}</h4>{% endif %}
+              <ul class="spc-list">
+                {% if block.settings.b1 != blank %}<li>{{ block.settings.b1 }}</li>{% endif %}
+                {% if block.settings.b2 != blank %}<li>{{ block.settings.b2 }}</li>{% endif %}
+                {% if block.settings.b3 != blank %}<li>{{ block.settings.b3 }}</li>{% endif %}
+                {% if block.settings.b4 != blank %}<li>{{ block.settings.b4 }}</li>{% endif %}
+                {% if block.settings.b5 != blank %}<li>{{ block.settings.b5 }}</li>{% endif %}
+                {% if block.settings.b6 != blank %}<li>{{ block.settings.b6 }}</li>{% endif %}
+              </ul>
+              {% if block.settings.footer != blank %}
+                <div class="spc-info__footer">{{ block.settings.footer }}</div>
+              {% endif %}
+            </article>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <!-- RIGHT -->
+      <div class="spc__right spc__right--stack">
+        <div class="spc-form">
+          <h3 class="spc__h3">{{ section.settings.form_title }}</h3>
+          {% form 'product', product, id: 'spc-product-form', class: 'spc-form__el' %}
+            {% if form.errors %}
+              <div class="spc-alert spc-alert--error" role="alert">
+                <ul>
+                  {% for field in form.errors %}
+                    <li>{{ form.errors.translated_fields[field] | capitalize }} – {{ form.errors.messages[field] }}</li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+
+            {% if product and product.has_only_default_variant == false %}
+              <label class="spc-label" for="spc-variant">{{ section.settings.label_variant }}</label>
+              <select id="spc-variant" class="spc-input" name="id">
+                {% for variant in product.variants %}
+                  {% if variant.available %}
+                    <option value="{{ variant.id }}">{{ variant.title }} — {{ variant.price | money }}</option>
+                  {% else %}
+                    <option value="{{ variant.id }}" disabled>{{ variant.title }} — {{ 'products.product.sold_out' | t }}</option>
+                  {% endif %}
+                {% endfor %}
+              </select>
+            {% elsif product %}
+              <input type="hidden" name="id" value="{{ product.variants.first.id }}">
+            {% endif %}
+
+            <label class="spc-label" for="spc-song-name">{{ section.settings.label_song_name }}</label>
+            <input class="spc-input" id="spc-song-name" type="text" name="properties[Songname]" placeholder="{{ section.settings.placeholder_song_name }}" {% if section.settings.song_required %}required{% endif %}>
+
+            <label class="spc-label" for="spc-song-link">{{ section.settings.label_song_link }}</label>
+            <input class="spc-input" id="spc-song-link" type="url" name="properties[Songlink]" placeholder="{{ section.settings.placeholder_song_link }}">
+
+            <label class="spc-label" for="spc-notes">{{ section.settings.label_wishes }}</label>
+            <textarea class="spc-input spc-textarea" id="spc-notes" name="properties[Wünsche & Ideen]" rows="5" placeholder="{{ section.settings.placeholder_wishes }}"></textarea>
+
+            <label class="spc-label" for="spc-ref">{{ section.settings.label_ref }}</label>
+            <input class="spc-input" id="spc-ref" type="url" name="properties[Referenz-Link]" placeholder="{{ section.settings.placeholder_ref }}">
+
+            {% if section.settings.show_deadline %}
+              <label class="spc-label" for="spc-deadline">{{ section.settings.label_deadline }}</label>
+              <input class="spc-input" id="spc-deadline" type="date" name="properties[Wunschtermin]">
+            {% endif %}
+
+            <div class="spc-inline">
+              {% if section.settings.show_qty %}
+                <div class="spc-qty">
+                  <label class="spc-label" for="quantity">{{ section.settings.label_qty }}</label>
+                  <input class="spc-input" id="quantity" name="quantity" type="number" value="1" min="1">
+                </div>
+              {% endif %}
+
+              {% if product %}
+                <div class="spc-price">
+                  <span class="spc-price__now">{{ product.price | money }}</span>
+                  {% if product.compare_at_price > product.price %}
+                    <span class="spc-price__was">{{ product.compare_at_price | money }}</span>
+                  {% endif %}
+                </div>
+              {% endif %}
+            </div>
+
+            {% if section.settings.show_consent %}
+              <label class="spc-check">
+                <input type="checkbox" name="properties[Einwilligung]" required>
+                <span>{{ section.settings.consent_text }}</span>
+              </label>
+            {% endif %}
+
+            <button class="spc-btn" type="submit" name="add">
+              {{ section.settings.btn_text }}
+            </button>
+          {% endform %}
+
+          {% if section.settings.trust_badge != blank %}
+            <p class="spc-trust">{{ section.settings.trust_badge }}</p>
+          {% endif %}
+        </div>
+
+        {% if section.settings.show_right_thumb and section.settings.right_thumb_image != blank %}
+          <div class="spc-thumb" style="--thumb-h: {{ section.settings.right_thumb_height }}px;">
+            <img src="{{ section.settings.right_thumb_image | image_url: width: 1200 }}" alt="{{ section.settings.right_thumb_alt | escape }}" loading="lazy">
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <style>
+    /* Background in Hellblau/Hellviolett/Hellrosa */
+    .spc{
+      color: var(--spc-txt);
+      background:
+        radial-gradient(900px 520px at 12% -12%, color-mix(in oklab, var(--spc-bg2) 35%, white) 0%, transparent 62%),
+        radial-gradient(900px 520px at 88% 0%, color-mix(in oklab, var(--spc-bg3) 35%, white) 0%, transparent 62%),
+        linear-gradient(180deg, var(--spc-bg1), var(--spc-bg2) 42%, var(--spc-bg3));
+      padding: clamp(28px, 4vw, 56px) 0 72px;
+    }
+    .spc__wrap{ width:min(1180px, 92%); margin:0 auto; }
+
+    /* Hero */
+    .spc__eyebrow{ display:block; text-align:center; font-weight:700; letter-spacing:.12em; text-transform:uppercase; opacity:.72; }
+    .spc__title{ text-align:center; font-weight:900; font-size:clamp(32px,5.2vw,66px); line-height:1.04; margin:.2em 0 .15em; }
+    .spc__subtitle{ text-align:center; font-size:clamp(16px,2.2vw,22px); opacity:.86; margin:0 0 1.2rem; }
+
+    /* Benefits row */
+    .spc__h2{ text-align:center; font-size: clamp(22px, 3vw, 32px); margin: 6px 0 16px; }
+    .spc__grid{ display:grid; gap:16px; }
+    .spc__grid--benefits{ grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+    .spc-card{
+      background: color-mix(in oklab, var(--spc-card) 96%, white 4%);
+      border: 1px solid color-mix(in oklab, var(--spc-accent) 14%, #e7e7e7);
+      border-radius: 18px; padding: 18px 16px;
+      box-shadow: 0 10px 26px rgba(23, 26, 50, .06);
+    }
+    .spc-card__icon{ width:42px; height:42px; display:grid; place-items:center; margin-bottom:10px; }
+    .spc-card__title{ margin:0 0 6px; font-weight:800; font-size:1.02rem; }
+    .spc-card__text{ margin:0; color: var(--spc-muted); }
+
+    /* Two columns */
+    .spc__panel{ display:grid; gap:20px; margin-top:20px; grid-template-columns: 1fr; }
+    @media (min-width: 980px){ .spc__panel{ grid-template-columns: 1fr 1fr; } }
+
+    .spc__h3{ margin:0 0 10px; font-weight:900; font-size:1.12rem; }
+    .spc-media{
+      overflow:hidden; border-radius:18px;
+      border:1px solid color-mix(in oklab, var(--spc-accent) 12%, #e9e9f4);
+      background:#fff; box-shadow:0 12px 30px rgba(23,26,50,.06); margin-bottom:14px;
+    }
+    .spc-media img{ width:100%; height:auto; display:block; }
+
+    /* Left info cards */
+    .spc-info{
+      background:#fff; border-radius:16px; padding:16px 16px;
+      border:1px solid #edf0ff; box-shadow:0 10px 24px rgba(23,26,50,.05); margin-bottom:12px;
+    }
+    .spc-info__title{ margin:0 0 8px; font-weight:900; font-size:1.2rem; }
+    .spc-list{ margin:0; padding-left:18px; }
+    .spc-list li{ margin:6px 0; }
+    .spc-info__footer{ margin-top:10px; font-weight:700; }
+
+    /* Right column & form */
+    .spc__right--stack{ display:flex; flex-direction:column; gap:14px; }
+    .spc-form{
+      background: #fff;
+      border:1px solid color-mix(in oklab, var(--spc-accent) 18%, #e6e6ef);
+      border-radius: 18px;
+      box-shadow: 0 12px 36px rgba(23,26,50,.08);
+      padding: clamp(16px, 3vw, 24px);
+    }
+    .spc-label{ display:block; font-weight:700; margin:14px 0 6px; }
+    .spc-input{
+      width:100%; border-radius:14px; padding:14px 15px;
+      border:1px solid color-mix(in oklab, var(--spc-accent) 22%, #cfd3f3);
+      background:#fff; outline:none; transition:border-color .2s, box-shadow .2s;
+    }
+    .spc-input:focus{ border-color: var(--spc-accent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--spc-accent) 25%, transparent); }
+    .spc-textarea{ min-height:140px; resize:vertical; }
+
+    .spc-inline{ display:flex; gap:12px; align-items:flex-end; margin-top:6px; }
+    .spc-qty{ flex:0 0 120px; }
+    .spc-price{ margin-left:auto; text-align:right; }
+    .spc-price__now{ font-weight:900; font-size: 1.12rem; }
+    .spc-price__was{ margin-left:8px; text-decoration:line-through; opacity:.55; }
+
+    .spc-check{ display:flex; gap:10px; align-items:flex-start; margin:12px 0 0; font-size:.95rem; }
+    .spc-btn{
+      width:100%; margin-top:14px; border:0; cursor:pointer; font-weight:900;
+      padding:16px 18px; border-radius:14px; color:#fff;
+      background: linear-gradient(90deg, color-mix(in oklab, var(--spc-accent) 86%, #fff), var(--spc-bg3));
+      box-shadow: 0 12px 28px color-mix(in oklab, var(--spc-accent) 28%, transparent);
+    }
+    .spc-trust{
+      text-align:center; font-weight:800; margin-top:10px;
+      background: linear-gradient(90deg, color-mix(in oklab, var(--spc-accent) 40%, #6fb7ff), var(--spc-bg2));
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+
+    /* Right-bottom thumbnail (to match left height) */
+    .spc-thumb{
+      border-radius:16px; overflow:hidden;
+      border:1px solid color-mix(in oklab, var(--spc-accent) 14%, #e9e9f4);
+      background:#fff; box-shadow:0 12px 28px rgba(23,26,50,.07);
+      height:var(--thumb-h, 200px);
+    }
+    .spc-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+    .rte p{ margin:0 0 .6em; }
+  </style>
+</section>
+
+{% schema %}
+{
+  "name": "Song Classic",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "INDIVIDUELL WIE DU" },
+    { "type": "text", "id": "title", "label": "Titel", "default": "Dein persönlicher Song" },
+    { "type": "text", "id": "subtitle", "label": "Untertitel", "default": "Erst sehen, was du bekommst – dann personalisieren & in den Warenkorb." },
+
+    { "type": "text", "id": "benefits_title", "label": "Überschrift Benefits", "default": "Was du bekommst" },
+
+    { "type": "text", "id": "media_heading", "label": "Linke Spalte – Überschrift", "default": "Einblick & Details" },
+    { "type": "select", "id": "media_mode", "label": "Hauptbild-Quelle", "default": "custom", "options": [
+      { "value": "product", "label": "Produkt – Featured Media" },
+      { "value": "custom", "label": "Eigenes Bild" }
+    ]},
+    { "type": "image_picker", "id": "media_image", "label": "Eigenes Hauptbild" },
+    { "type": "text", "id": "media_alt", "label": "Alt-Text Hauptbild", "default": "Produktvorschau" },
+
+    { "type": "checkbox", "id": "show_qty", "label": "Mengenfeld anzeigen", "default": true },
+    { "type": "text", "id": "label_qty", "label": "Label: Menge", "default": "Menge" },
+
+    { "type": "text", "id": "form_title", "label": "Formular-Überschrift", "default": "Briefing & Bestellung" },
+    { "type": "text", "id": "label_variant", "label": "Label: Variante", "default": "Wähle dein Paket" },
+
+    { "type": "text", "id": "label_song_name", "label": "Label: Songname", "default": "Songname / Wunsch-Titel" },
+    { "type": "text", "id": "placeholder_song_name", "label": "Platzhalter Songname", "default": "z. B. \"Unser Hochzeitssong\"" },
+    { "type": "checkbox", "id": "song_required", "label": "Songname Pflichtfeld", "default": true },
+
+    { "type": "text", "id": "label_song_link", "label": "Label: Referenzsong", "default": "Referenzsong (YouTube, Spotify, SoundCloud)" },
+    { "type": "text", "id": "placeholder_song_link", "label": "Platzhalter Referenzsong", "default": "https://example.com" },
+
+    { "type": "text", "id": "label_wishes", "label": "Label: Wünsche/Ideen", "default": "Deine Wünsche & Ideen" },
+    { "type": "text", "id": "placeholder_wishes", "label": "Platzhalter Wünsche", "default": "Stimmung, Anlass, Tempo, Instrumente, Textwünsche …" },
+
+    { "type": "text", "id": "label_ref", "label": "Label: Cloud-Link", "default": "Cloud-Link (Dropbox/Drive) für Aufnahmen/Texte" },
+    { "type": "text", "id": "placeholder_ref", "label": "Platzhalter Cloud-Link", "default": "https://drive.google.com" },
+
+    { "type": "checkbox", "id": "show_deadline", "label": "Wunschtermin anzeigen", "default": true },
+    { "type": "text", "id": "label_deadline", "label": "Label: Wunschtermin", "default": "Wunschtermin" },
+
+    { "type": "checkbox", "id": "show_consent", "label": "DSGVO-Checkbox zeigen", "default": true },
+    { "type": "richtext", "id": "consent_text", "label": "DSGVO-Hinweis", "default": "<p>Ich stimme der Verarbeitung meiner Daten gemäß Datenschutzerklärung zu.</p>" },
+
+    { "type": "text", "id": "btn_text", "label": "Button-Text", "default": "In den Warenkorb" },
+    { "type": "text", "id": "trust_badge", "label": "Trust-Badge", "default": "100% Vertraulich · Premium-Produktion" },
+
+    { "type": "checkbox", "id": "show_right_thumb", "label": "Rechtes Bild unten anzeigen", "default": true },
+    { "type": "image_picker", "id": "right_thumb_image", "label": "Rechtes Bild (unten)" },
+    { "type": "text", "id": "right_thumb_alt", "label": "Alt-Text rechtes Bild", "default": "Mood" },
+    { "type": "range", "id": "right_thumb_height", "label": "Höhe rechtes Bild (px)", "min": 120, "max": 320, "step": 4, "default": 200 },
+
+    { "type": "html", "id": "extra_html", "label": "Zusatz-HTML (falls benötigt)", "default": "<!-- optional: Upload/Widget -->" },
+
+    { "type": "color", "id": "bg_from", "label": "Hintergrund: Hellblau", "default": "#F2F7FF" },
+    { "type": "color", "id": "bg_mid", "label": "Hintergrund: Hellviolett", "default": "#F2EAFF" },
+    { "type": "color", "id": "bg_to", "label": "Hintergrund: Hellrosa", "default": "#FFEFF6" },
+    { "type": "color", "id": "accent", "label": "Akzent (Violett-Blau)", "default": "#6E7BFF" },
+    { "type": "color", "id": "card_bg", "label": "Kartenhintergrund", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Textfarbe", "default": "#141624" },
+    { "type": "color", "id": "muted_color", "label": "Sekundärtext", "default": "#6B6F85" }
+  ],
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "Benefit",
+      "settings": [
+        { "type": "select", "id": "icon_source", "label": "Icon-Quelle", "default": "svg", "options": [
+          { "value": "svg", "label": "SVG Code" },
+          { "value": "image", "label": "Bild (PNG/JPG/SVG)" }
+        ]},
+        { "type": "html", "id": "icon_svg", "label": "Icon (SVG)", "default": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M12 2v20M19 8l-7 6-7-6\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>" },
+        { "type": "image_picker", "id": "icon_image", "label": "Icon-Bild" },
+        { "type": "text", "id": "title", "label": "Titel", "default": "Individuell komponiert" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Von Profi-Producer:innen nach deinem Briefing." }
+      ]
+    },
+    {
+      "type": "left_text",
+      "name": "Linke Textkarte",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Titel", "default": "Zweimal Musik, die wirklich zu Ihnen gehört." },
+        { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Mit diesem Paket erhalten Sie zwei personalisierte Songs – perfekt abgestimmt auf Ihre Wünsche. Jeder Song wird individuell angepasst und in professioneller Studioqualität produziert.</p>" }
+      ]
+    },
+    {
+      "type": "left_bullets",
+      "name": "Linke Bulletkarte",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Titel", "default": "Was Sie erhalten" },
+        { "type": "text", "id": "b1", "label": "Punkt 1", "default": "Zwei personalisierte Songs nach Ihren Vorgaben" },
+        { "type": "text", "id": "b2", "label": "Punkt 2", "default": "Lieferung innerhalb von 1–2 Werktagen" },
+        { "type": "text", "id": "b3", "label": "Punkt 3", "default": "Garantie: Verzögerung? 10 CHF Gutschein" },
+        { "type": "text", "id": "b4", "label": "Punkt 4", "default": "Hochwertige Audioformate (mp3/wav), fertig gemastert" },
+        { "type": "text", "id": "b5", "label": "Punkt 5", "default": "-" },
+        { "type": "text", "id": "b6", "label": "Punkt 6", "default": "-" },
+        { "type": "text", "id": "footer", "label": "Kleiner Zusatz unten", "default": "Für wen ist es gedacht? Ideal für besondere Überraschungen." }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "Song Classic",
+      "blocks": [
+        { "type": "benefit" },
+        { "type": "benefit", "settings": { "title": "Studio-Mix & Master", "text": "Glasklarer Sound – bereit für Streaming & Events." } },
+        { "type": "benefit", "settings": { "title": "100% Vertraulich", "text": "Diskret & sicher – deine Daten bleiben privat." } },
+        { "type": "left_text" },
+        { "type": "left_bullets" }
+      ]
+    }
+  ]
+}
+{% endschema %}

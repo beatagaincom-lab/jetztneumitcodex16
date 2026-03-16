@@ -1,0 +1,51 @@
+﻿<section class="ba-page ba-section" id="geschichten">
+  <div class="ba-shell">
+    <div class="ba-section__header" data-ba-reveal>
+      <p class="ba-eyebrow">{{ section.settings.eyebrow }}</p>
+      <h2 class="ba-heading">{{ section.settings.heading }}</h2>
+      <p class="ba-copy">{{ section.settings.subheading }}</p>
+    </div>
+
+    <div class="ba-story-grid">
+      {% for block in section.blocks %}
+        <article class="ba-card ba-story-card" {{ block.shopify_attributes }} data-ba-reveal>
+          <span class="ba-story-card__index">0{{ forloop.index }}</span>
+          <h3>{{ block.settings.title }}</h3>
+          <p>{{ block.settings.copy }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "BeatAgain Stories",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Vorstellungskraft" },
+    { "type": "text", "id": "heading", "label": "Überschrift", "default": "So könnte BeatAgain in ihrem Leben wirken" },
+    { "type": "textarea", "id": "subheading", "label": "Einleitung", "default": "Diese Mini-Stories erzeugen Kopfkino: nicht abstrakt, sondern sofort persönlich, konkret und emotional vorstellbar." }
+  ],
+  "blocks": [
+    {
+      "type": "story",
+      "name": "Story",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Titel" },
+        { "type": "textarea", "id": "copy", "label": "Text" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "BeatAgain Stories",
+      "blocks": [
+        { "type": "story", "settings": { "title": "Eine Tochter überrascht ihre Mutter mit einer Welt aus Bildern, Stimmen und Musik.", "copy": "Aus verstreuten Erinnerungen entsteht ein digitaler Ort, in dem Dankbarkeit, Wärme und Familie wieder gleichzeitig spürbar werden." } },
+        { "type": "story", "settings": { "title": "Ein Paar feiert gemeinsame Jahre mit einer digitalen Erinnerungsreise.", "copy": "Die Erlebniswelt führt durch gemeinsame Kapitel, kleine Insider und den Ton ihrer Beziehung - ruhig, edel und sehr nah." } },
+        { "type": "story", "settings": { "title": "Eine Familie sammelt Botschaften und kleine Schätze für einen Herzensmenschen.", "copy": "Jede Stimme ergänzt eine weitere Schicht, bis aus vielen Beiträgen ein einziges großes Gefühl entsteht." } },
+        { "type": "story", "settings": { "title": "Ein würdevoller Ort der Erinnerung entsteht für alle, die verbunden bleiben wollen.", "copy": "Die Seite wird nicht laut und nicht technisch - sondern zu einem stillen, schönen Raum für Nähe, Respekt und Erinnerung." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

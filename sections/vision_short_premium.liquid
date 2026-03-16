@@ -1,0 +1,94 @@
+{% comment %}
+  Section: Vision Short Premium
+  Style: Rauchfarben (Violett/Blau), Glassmorphism, kurz & clean
+{% endcomment %}
+
+<section id="vision-short-premium" class="vsp">
+  <div class="vsp-wrap">
+    <div class="vsp-card">
+      <div class="vsp-eyebrow">{{ section.settings.eyebrow }}</div>
+      <h2 class="vsp-title">{{ section.settings.title }}</h2>
+      <p class="vsp-sub">{{ section.settings.sub }}</p>
+      <p class="vsp-body">{{ section.settings.body }}</p>
+      {% if section.settings.btn_label != blank and section.settings.btn_link != blank %}
+        <a class="vsp-btn" href="{{ section.settings.btn_link }}">{{ section.settings.btn_label }}</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <style>
+    #vision-short-premium.vsp {
+      --bg: #ffffff;
+      --text: #0f0f16;
+      --muted: #5f6a86;
+      --accent: {{ section.settings.accent | default: '#6e4bff' }};
+      --g1: {{ section.settings.g1 | default: '#c99bf9' }};
+      --g2: {{ section.settings.g2 | default: '#76c7f6' }};
+      --g3: {{ section.settings.g3 | default: '#efc3ff' }};
+      padding: clamp(28px, 6vw, 64px) 16px;
+      background:
+        radial-gradient(900px 500px at 12% 8%, rgba(201,155,249,0.22), transparent 60%),
+        radial-gradient(900px 500px at 88% 92%, rgba(118,199,246,0.20), transparent 60%),
+        var(--bg);
+      color: var(--text);
+    }
+    .vsp-wrap { max-width: 1100px; margin: 0 auto; }
+
+    .vsp-card{
+      position: relative;
+      padding: clamp(22px, 4.5vw, 44px);
+      border-radius: 24px;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.66), rgba(255,255,255,0.54)) padding-box,
+        linear-gradient(135deg, var(--g1), var(--g2)) border-box;
+      border: 1px solid transparent;
+      box-shadow: 0 18px 50px rgba(24,16,63,0.18);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .vsp-card::before{
+      content:""; position:absolute; inset:0; border-radius:inherit;
+      background: linear-gradient(120deg, rgba(201,155,249,0.28), rgba(118,199,246,0.24) 50%, rgba(239,195,255,0.18) 90%);
+      mix-blend-mode: multiply; pointer-events:none; z-index:-1;
+    }
+
+    .vsp-eyebrow{ letter-spacing:.12em; text-transform:uppercase; font-weight:700; opacity:.75; margin:0 0 8px; }
+    .vsp-title{ font-size: clamp(26px, 5vw, 56px); line-height:1.05; margin:0 0 6px; font-weight:800; }
+    .vsp-sub{
+      margin: 0 0 14px;
+      font-size: clamp(16px, 2.5vw, 22px);
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--g1), var(--g2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .vsp-body{ margin:0; max-width: 60ch; font-size: clamp(15px, 2.1vw, 20px); color: var(--muted); }
+
+    .vsp-btn{
+      display:inline-block; margin-top:16px; padding:12px 20px; border-radius:999px;
+      background: var(--accent); color:#fff; text-decoration:none; font-weight:700; letter-spacing:.2px;
+      box-shadow: 0 10px 24px rgba(110,75,255,.35);
+      transition: transform .2s ease, filter .2s ease;
+    }
+    .vsp-btn:hover{ filter:brightness(1.08); transform: translateY(-1px); }
+  </style>
+
+  {% schema %}
+  {
+    "name": "Vision Short Premium",
+    "settings": [
+      { "type":"text", "id":"eyebrow", "label":"Kleintitel", "default":"UNSERE VISION" },
+      { "type":"text", "id":"title", "label":"Überschrift", "default":"Warum wir Songs machen" },
+      { "type":"text", "id":"sub", "label":"Subheadline (Gradient)", "default":"Musik, die verbindet." },
+      { "type":"textarea", "id":"body", "label":"Kurztext", "default":"Ein Song kann dich sofort zurück in besondere Momente versetzen – zu Erinnerungen, die tief im Herzen bleiben. Unsere Mission: Lieder erschaffen, die dich berühren, begleiten und unvergesslich machen." },
+      { "type":"text", "id":"btn_label", "label":"Button-Text", "default":"Mehr erfahren" },
+      { "type":"url", "id":"btn_link", "label":"Button-Link" },
+      { "type":"color", "id":"accent", "label":"Akzentfarbe", "default":"#6e4bff" },
+      { "type":"color", "id":"g1", "label":"Gradient A", "default":"#c99bf9" },
+      { "type":"color", "id":"g2", "label":"Gradient B", "default":"#76c7f6" },
+      { "type":"color", "id":"g3", "label":"Gradient C", "default":"#efc3ff" }
+    ],
+    "presets": [{ "name":"Vision Short Premium" }]
+  }
+  {% endschema %}
+</section>

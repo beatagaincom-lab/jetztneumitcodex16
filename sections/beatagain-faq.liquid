@@ -1,0 +1,62 @@
+﻿<section class="ba-page ba-section" id="faq">
+  <div class="ba-shell">
+    <div class="ba-section__header" data-ba-reveal>
+      <p class="ba-eyebrow">{{ section.settings.eyebrow }}</p>
+      <h2 class="ba-heading">{{ section.settings.heading }}</h2>
+      <p class="ba-copy">{{ section.settings.subheading }}</p>
+    </div>
+
+    <div class="ba-faq-list" data-ba-faq>
+      {% for block in section.blocks %}
+        <article class="ba-faq-item{% if block.settings.open_default %} is-open{% endif %}" {{ block.shopify_attributes }} data-ba-reveal>
+          <button class="ba-faq-trigger" type="button" aria-expanded="{% if block.settings.open_default %}true{% else %}false{% endif %}" data-ba-faq-trigger>
+            <span>{{ block.settings.question }}</span>
+            <span class="ba-faq-plus" aria-hidden="true"></span>
+          </button>
+          <div class="ba-faq-panel"{% if block.settings.open_default %} style="max-height: 320px;"{% endif %} data-ba-faq-panel>
+            <div class="ba-faq-panel__inner">
+              <p>{{ block.settings.answer }}</p>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "BeatAgain FAQ",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Vertrauen" },
+    { "type": "text", "id": "heading", "label": "Überschrift", "default": "Häufige Fragen" },
+    { "type": "textarea", "id": "subheading", "label": "Einleitung", "default": "Die Antworten sollen beruhigen, nicht belehren - klar, warm und vertrauensstark." }
+  ],
+  "blocks": [
+    {
+      "type": "faq",
+      "name": "Frage",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Frage" },
+        { "type": "textarea", "id": "answer", "label": "Antwort" },
+        { "type": "checkbox", "id": "open_default", "label": "Standardmäßig geöffnet", "default": false }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "BeatAgain FAQ",
+      "blocks": [
+        { "type": "faq", "settings": { "question": "Ist das privat?", "answer": "Ja. BeatAgain ist als private Erlebniswelt gedacht und kann zusätzlich mit Insider-Frage, Familienwort oder geheimem Code geschützt werden.", "open_default": true } },
+        { "type": "faq", "settings": { "question": "Funktioniert das auf dem Handy?", "answer": "Ja. Die Erlebniswelten werden mobile-first gedacht und ebenso auf Desktop hochwertig und ruhig umgesetzt." } },
+        { "type": "faq", "settings": { "question": "Können mehrere Familienmitglieder mitwirken?", "answer": "Ja. Gerade Stimmen, Botschaften und Beiträge mehrerer Menschen machen viele BeatAgain Welten noch persönlicher und emotional reicher." } },
+        { "type": "faq", "settings": { "question": "Kann Musik oder Sprache eingebaut werden?", "answer": "Ja. Musik, Sprachgrüße und Audioelemente gehören zu den stärksten Möglichkeiten, Nähe und Erinnerung wieder fühlbar zu machen." } },
+        { "type": "faq", "settings": { "question": "Kann ich Stil und Stimmung vorgeben?", "answer": "Ja. Schon im Starter-Brief legst du die emotionale Richtung fest - etwa warm und liebevoll, elegant und ruhig oder modern und minimal." } },
+        { "type": "faq", "settings": { "question": "Ist jede Erlebniswelt einzigartig?", "answer": "Ja. BeatAgain ist kein Standard-Template-Shop. Jede Welt wird an Anlass, Person, Inhalte und Stimmung angepasst gedacht." } },
+        { "type": "faq", "settings": { "question": "Brauche ich technisches Wissen?", "answer": "Nein. Vor dem Kauf gibst du nur einen kurzen Startbrief ab. Die tieferen Inhalte sammeln wir danach in Ruhe und ohne technische Hürden." } },
+        { "type": "faq", "settings": { "question": "Kann ich das als Überraschung verschenken?", "answer": "Ja. BeatAgain eignet sich ideal als private, emotionale Überraschung - von Geburtstagen bis zu stillen Erinnerungsmomenten." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

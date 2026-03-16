@@ -1,0 +1,9 @@
+{
+  "sections": {
+    "landing": {
+      "type": "landing-beat-again",
+      "settings": {}
+    }
+  },
+  "order": ["landing"]
+}

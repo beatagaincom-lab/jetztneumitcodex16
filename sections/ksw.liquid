@@ -1,0 +1,235 @@
+{% comment %}
+  Section: How It Works – Premium Process Section
+  - Background Verlauf von Violett → Dunkelgrau (so wie im Bild)
+  - Icons für jeden Schritt
+  - Voll responsiv für Desktop und Mobile
+{% endcomment %}
+<section id="how-it-works-{{ section.id }}" class="how-it-works"
+  style="
+    --hiw-bg1: {{ section.settings.bg1 }};
+    --hiw-bg2: {{ section.settings.bg2 }};
+    --hiw-accent: {{ section.settings.accent }};
+    --hiw-text: {{ section.settings.text }};
+    --hiw-muted: {{ section.settings.muted }};
+  ">
+  <div class="hiw__inner">
+    <header class="hiw__header">
+      <h2 class="hiw__title">{{ section.settings.title }}</h2>
+      {% if section.settings.subheadline != blank %}
+        <p class="hiw__subheadline">{{ section.settings.subheadline }}</p>
+      {% endif %}
+    </header>
+
+    <div class="hiw__steps">
+      {% for block in section.blocks %}
+        <div class="hiw__step">
+          <div class="hiw__icon">
+            <img src="{{ block.settings.icon | image_url: width: 64 }}" alt="{{ block.settings.step_name }} icon" />
+          </div>
+          <div class="hiw__content">
+            <h3 class="hiw__step-title">{{ block.settings.step_name }}</h3>
+            <p class="hiw__step-desc">{{ block.settings.step_description }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if section.settings.cta_label != blank %}
+      <div class="hiw__cta">
+        <a class="hiw__cta-btn" href="{{ section.settings.cta_link }}">{{ section.settings.cta_label }}</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <style>
+    /* === Hintergrund: oben Violett → unten Dunkelgrau === */
+    #how-it-works-{{ section.id }} {
+      background: linear-gradient(180deg, var(--hiw-bg1), var(--hiw-bg2));
+      color: var(--hiw-text);
+      padding: 3rem 0;
+    }
+
+    /* === Header === */
+    .hiw__header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .hiw__title {
+      font-size: 2.5rem;
+      font-weight: bold;
+      background: linear-gradient(90deg, var(--hiw-accent), #ffffff);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    .hiw__subheadline {
+      font-size: 1.25rem;
+      color: var(--hiw-muted);
+    }
+
+    /* === Steps === */
+    .hiw__steps {
+      display: grid;
+      gap: 2rem;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 768px) {
+      .hiw__steps {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+    }
+
+    .hiw__step {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .hiw__step:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .hiw__icon {
+      flex-shrink: 0;
+      margin-right: 1.5rem;
+    }
+    .hiw__icon img {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+    }
+
+    .hiw__content {
+      flex-grow: 1;
+    }
+    .hiw__step-title {
+      font-size: 1.5rem;
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+    }
+    .hiw__step-desc {
+      font-size: 1rem;
+      color: var(--hiw-muted);
+    }
+
+    /* === CTA === */
+    .hiw__cta {
+      text-align: center;
+      margin-top: 3rem;
+    }
+    .hiw__cta-btn {
+      background: linear-gradient(135deg, var(--hiw-accent), #ff63a1);
+      color: #fff;
+      padding: 1rem 2rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: background 0.3s ease, transform 0.3s ease;
+    }
+    .hiw__cta-btn:hover {
+      background: linear-gradient(135deg, #ff63a1, var(--hiw-accent));
+      transform: scale(1.05);
+    }
+  </style>
+</section>
+
+{% schema %}
+{
+  "name": "How It Works",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "So funktioniert BeatAgain"
+    },
+    {
+      "type": "text",
+      "id": "subheadline",
+      "label": "Subheadline",
+      "default": "Hier findest du die wichtigsten Infos rund um deinen Song, Bestellung und Ablauf."
+    },
+    {
+      "type": "color",
+      "id": "bg1",
+      "label": "Top Background Color (Violett)",
+      "default": "#7c3aed"
+    },
+    {
+      "type": "color",
+      "id": "bg2",
+      "label": "Bottom Background Color (Dunkelgrau)",
+      "default": "#1f1f1f"
+    },
+    {
+      "type": "color",
+      "id": "accent",
+      "label": "Accent Color",
+      "default": "#ec4899"
+    },
+    {
+      "type": "color",
+      "id": "text",
+      "label": "Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "muted",
+      "label": "Muted Text Color",
+      "default": "#cfd2dc"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "CTA Button Label",
+      "default": "Jetzt starten"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA Button Link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        {
+          "type": "text",
+          "id": "step_name",
+          "label": "Step Name",
+          "default": "Song auswählen"
+        },
+        {
+          "type": "text",
+          "id": "step_description",
+          "label": "Step Description",
+          "default": "Wähle das gewünschte Lied aus, füge einen Link hinzu oder lade eine persönliche Aufnahme hoch."
+        },
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "Step Icon"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "How It Works",
+      "blocks": [
+        { "type": "step" },
+        { "type": "step" },
+        { "type": "step" },
+        { "type": "step" }
+      ]
+    }
+  ]
+}
+{% endschema %}

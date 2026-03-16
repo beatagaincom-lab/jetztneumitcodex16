@@ -1,0 +1,968 @@
+{% comment %}
+  Section: bernard — Ultra Conversion Edition (Shopify-konform)
+  ✅ Mobile: Intro-Karten als Premium Swipe-Karussell (Snap + active card highlight)
+  ✅ Mobile: Reihenfolge -> Bestellung zuerst
+  ✅ Primary Inputs: Songname + Wünsche (dicker, wichtiger, premium hover/focus + „Kernangabe“ Badge)
+  ✅ Detailliert Panel: 3 Tabs (Text/Stimmung/Instrumente) smooth open/close + saved indicator
+  ✅ Guided Steps Progress (Schritt 1 von 3) + smarter Copywechsel (beruhigt, nicht nervt)
+  ✅ Smart Validation: submit -> song missing => pulse + smooth scroll + focus (ohne Browserpopup)
+  ✅ Sticky bottom CTA + Preis live
+{% endcomment %}
+
+{% unless product.tags contains 'Fries' %}
+<section class="bernard"
+  style="
+    --bernard-bg1: {{ section.settings.bg_from }};
+    --bernard-bg2: {{ section.settings.bg_mid }};
+    --bernard-bg3: {{ section.settings.bg_to }};
+    --bernard-txt: {{ section.settings.text_color }};
+    --bernard-muted: {{ section.settings.muted_color }};
+    --bernard-accent: {{ section.settings.accent }};
+    --bernard-card: {{ section.settings.card_bg }};
+    --bernard-thumb-h: {{ section.settings.right_thumb_height }}px;
+    --bernard-radius: 20px;
+    --bernard-gap: 16px;
+    --bernard-outline: color-mix(in oklab, var(--bernard-accent) 12%, #e9e9f6);
+    --bernard-shadow: 0 16px 40px rgba(37,40,85,.08);
+    --bernard-ring: color-mix(in oklab, var(--bernard-accent) 24%, transparent);
+    --bernard-ring-strong: color-mix(in oklab, var(--bernard-accent) 36%, transparent);
+  "
+>
+  {% assign auto_title = section.settings.title %}
+  {% if section.settings.use_product_title and product %}
+    {% assign auto_title = product.title %}
+  {% endif %}
+
+  {% assign cover_image = section.settings.media_image %}
+  {% if cover_image == blank and product and product.featured_media %}
+    {% assign cover_image = product.featured_media %}
+  {% endif %}
+
+  {% assign rect_image = section.settings.secondary_image %}
+  {% if rect_image == blank and product and product.media.size > 1 %}
+    {% assign rect_image = product.media[1] %}
+  {% endif %}
+
+  {% assign first_variant = product.selected_or_first_available_variant %}
+  {% assign sticky_price = first_variant.price | money %}
+
+  <div class="bernard__wrap">
+    <!-- HERO -->
+    <header class="bernard__hero">
+      {% if section.settings.eyebrow != blank %}<span class="bernard__eyebrow">{{ section.settings.eyebrow }}</span>{% endif %}
+      <h1 class="bernard__title">{{ auto_title }}</h1>
+      {% if section.settings.subtitle != blank %}<p class="bernard__subtitle">{{ section.settings.subtitle }}</p>{% endif %}
+    </header>
+
+    <!-- TOP 3 (Premium Swipe) -->
+    {% assign intro_cards = section.blocks | where: 'type', 'intro_card' %}
+    {% if intro_cards.size > 0 %}
+      <div class="bernard-intro">
+        <div class="bernard-intro__frame">
+          <div class="bernard-intro__grid" data-intro>
+            {% for block in intro_cards limit: 3 %}
+              {% assign bg_url = '' %}
+              {% if block.settings.bg_image != blank %}
+                {% assign bg_url = block.settings.bg_image | image_url: width: 1200 %}
+              {% endif %}
+              <article
+                class="intro-card bernard-animate"
+                style="
+                  --intro-url: {% if bg_url != '' %}url('{{ bg_url }}'){% else %}none{% endif %};
+                  --intro-opa: {{ block.settings.bg_opacity | default: 10 }}%;
+                "
+                {{ block.shopify_attributes }}
+              >
+                <span class="intro-card__kicker">{{ block.settings.kicker }}</span>
+                <h3 class="intro-card__title">{{ block.settings.title }}</h3>
+                <p class="intro-card__text">{{ block.settings.text }}</p>
+              </article>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="bernard-intro__hint">Wische für mehr Infos</div>
+      </div>
+    {% endif %}
+
+    <!-- PANEL -->
+    <div class="bernard__panel">
+      <!-- LEFT -->
+      <div class="bernard__left bernard-animate" id="bernard-content">
+        {% if cover_image %}
+          <figure class="bernard-media bernard-media--card bernard-media--square">
+            <img src="{{ cover_image | image_url: width: 1600 }}" alt="{{ section.settings.media_alt | default: auto_title | escape }}" loading="lazy">
+          </figure>
+        {% endif %}
+
+        {% if rect_image %}
+          <figure class="bernard-media bernard-media--card bernard-media--rect">
+            <img src="{{ rect_image | image_url: width: 1600 }}" alt="{{ section.settings.secondary_alt | default: auto_title | escape }}" loading="lazy">
+          </figure>
+        {% endif %}
+
+        {% assign use_prod_desc = section.settings.use_product_description %}
+        {% if use_prod_desc and product and product.description != blank %}
+          <div class="bernard-desc bernard-media--card">
+            {% if section.settings.left_desc_title != blank %}<h3 class="bernard-desc__title">{{ section.settings.left_desc_title }}</h3>{% endif %}
+            <div class="bernard-desc__body rte">{{ product.description }}</div>
+          </div>
+        {% elsif section.settings.left_desc_title != blank or section.settings.left_desc != blank %}
+          <div class="bernard-desc bernard-media--card">
+            {% if section.settings.left_desc_title != blank %}<h3 class="bernard-desc__title">{{ section.settings.left_desc_title }}</h3>{% endif %}
+            {% if section.settings.left_desc != blank %}<div class="bernard-desc__body rte">{{ section.settings.left_desc }}</div>{% endif %}
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- RIGHT -->
+      <div class="bernard__right bernard__right--sticky bernard-animate" id="bernard-order">
+        <div class="bernard-form">
+          <div class="bernard-head">
+            <h3 class="bernard__h3">{{ section.settings.form_title }}</h3>
+
+            <!-- ✅ Guided Progress (psychologisch weicher, klarer) -->
+            <div class="bernard-progress" aria-live="polite">
+              <div class="bernard-progress__top">
+                <span class="bernard-progress__step">
+                  Schritt <span id="bernard-step">1</span> von 3
+                </span>
+                <span class="bernard-progress__msg" id="bernard-progress-msg">
+                  Dauert ca. 60 Sekunden – starte mit dem Titel.
+                </span>
+              </div>
+              <div class="bernard-progress__bar" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="1">
+                <span class="bernard-progress__fill" id="bernard-progress-fill"></span>
+              </div>
+            </div>
+          </div>
+
+          {% form 'product', product, id: 'bernard-product-form', novalidate: 'novalidate' %}
+            {% if product and product.has_only_default_variant == false %}
+              <label class="bernard-label" for="bernard-variant">{{ section.settings.label_variant }}</label>
+              <select id="bernard-variant" class="bernard-input" name="id">
+                {% for variant in product.variants %}
+                  {% if variant.available %}
+                    <option value="{{ variant.id }}" data-price="{{ variant.price }}">{{ variant.title }} — {{ variant.price | money }}</option>
+                  {% else %}
+                    <option value="{{ variant.id }}" disabled>{{ variant.title }} — {{ 'products.product.sold_out' | t }}</option>
+                  {% endif %}
+                {% endfor %}
+              </select>
+            {% elsif product %}
+              <input type="hidden" name="id" value="{{ product.variants.first.id }}">
+            {% endif %}
+
+            <!-- PRIMARY 1 -->
+            <label class="bernard-label bernard-label--primary" for="bernard-song">
+              {{ section.settings.label_song_name }}
+              <span class="bernard-badge" aria-label="Kernangabe">Kernangabe</span>
+            </label>
+            <input id="bernard-song"
+              class="bernard-input bernard-input--primary"
+              type="text"
+              name="properties[Songname/Titel]"
+              placeholder="z. B. Baby One More Time"
+              {% if section.settings.song_required %}required{% endif %}
+            >
+            <div class="bernard-help">Je klarer der Titel, desto schneller treffen wir den Charakter des Songs.</div>
+
+            <label class="bernard-label" for="bernard-link">{{ section.settings.label_song_link }}</label>
+            <input id="bernard-link" class="bernard-input" type="url" name="properties[Referenzsong]" placeholder="{{ section.settings.placeholder_song_link }}">
+
+            <!-- PRIMARY 2 -->
+            <label class="bernard-label bernard-label--primary" for="bernard-wishes">
+              {{ section.settings.label_wishes }}
+              <span class="bernard-badge bernard-badge--pulse" aria-label="Kernangabe">Kernangabe</span>
+            </label>
+            <textarea id="bernard-wishes"
+              class="bernard-input bernard-textarea bernard-input--primary"
+              name="properties[Wünsche – Kurz]"
+              rows="5"
+              placeholder="Stimmung, Text, Anlass … (1–3 Sätze reichen)"
+            ></textarea>
+            <div class="bernard-help">Ein Satz reicht. Wenn du willst: mehr Details → unten „Detailliert“.</div>
+
+            <!-- ✅ Detailed Console -->
+            <div class="bernard-detail">
+              <button class="bernard-detail__toggle" type="button" aria-expanded="false" aria-controls="bernard-detail-panel">
+                <span class="bernard-detail__toggleLabel">Detailliert</span>
+                <span class="bernard-detail__toggleMeta">optional – für maximal präzise Produktion</span>
+              </button>
+
+              <div class="bernard-detail__panel" id="bernard-detail-panel" hidden>
+                <div class="bernard-detail__tabs" role="tablist" aria-label="Details">
+                  <button class="bernard-detail__tab is-active" type="button" role="tab" aria-selected="true" data-tab="text">Text</button>
+                  <button class="bernard-detail__tab" type="button" role="tab" aria-selected="false" data-tab="mood">Stimmung</button>
+                  <button class="bernard-detail__tab" type="button" role="tab" aria-selected="false" data-tab="instr">Instrumente</button>
+                </div>
+
+                <div class="bernard-detail__views">
+                  <div class="bernard-detail__view is-open" data-view="text">
+                    <div class="bernard-detail__label">Text / Story</div>
+                    <textarea class="bernard-input bernard-textarea bernard-detail__textarea"
+                      name="properties[Details – Text]"
+                      rows="5"
+                      placeholder="Worum geht’s? Welche Namen/Zeile muss rein? Welche Szene?"
+                      data-detail
+                    ></textarea>
+                  </div>
+
+                  <div class="bernard-detail__view" data-view="mood">
+                    <div class="bernard-detail__label">Stimmung</div>
+                    <textarea class="bernard-input bernard-textarea bernard-detail__textarea"
+                      name="properties[Details – Stimmung]"
+                      rows="5"
+                      placeholder="Gefühl, Tempo, Energie, Stimme (soft/kräftig), Atmosphäre…"
+                      data-detail
+                    ></textarea>
+                  </div>
+
+                  <div class="bernard-detail__view" data-view="instr">
+                    <div class="bernard-detail__label">Instrumente</div>
+                    <textarea class="bernard-input bernard-textarea bernard-detail__textarea"
+                      name="properties[Details – Instrumente]"
+                      rows="5"
+                      placeholder="Instrumente + No-Gos (z.B. keine Drums / mehr Streicher / Chor ja/nein)…"
+                      data-detail
+                    ></textarea>
+                  </div>
+
+                  <div class="bernard-detail__saved" id="bernard-detail-saved" aria-live="polite">
+                    ✓ Details gespeichert
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {% if section.settings.show_consent %}
+              <label class="bernard-check">
+                <input type="checkbox" name="properties[Einwilligung]" required>
+                <span>{{ section.settings.consent_text }}</span>
+              </label>
+            {% endif %}
+
+            <button class="bernard-btn" type="submit" name="add" id="bernard-submit">
+              <span>{{ section.settings.btn_text }}</span>
+            </button>
+          {% endform %}
+
+          <p class="bernard-trust">
+            Vertraulich &amp; geschützt · Entwurf in bis zu <strong>3 Tagen</strong> · Studio-Mix &amp; Master inklusive
+          </p>
+        </div>
+
+        {% if section.settings.show_right_thumb and section.settings.right_thumb_image != blank %}
+          <figure class="bernard-thumb">
+            <img src="{{ section.settings.right_thumb_image | image_url: width: 1800 }}" alt="{{ section.settings.right_thumb_alt | escape }}" loading="lazy">
+          </figure>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ MOBILE STICKY CTA -->
+  <div class="bernard-sticky" aria-hidden="true">
+    <div class="bernard-sticky__inner">
+      <div class="bernard-sticky__left">
+        <div class="bernard-sticky__label">Jetzt bestellen</div>
+        <div class="bernard-sticky__meta">
+          <span class="bernard-sticky__price" id="bernard-sticky-price">{{ sticky_price }}</span>
+          <span class="bernard-sticky__dot">•</span>
+          <span class="bernard-sticky__eta">Entwurf bis 3 Tage</span>
+        </div>
+      </div>
+      <button class="bernard-sticky__btn" type="button" data-scrollto="#bernard-order">
+        Zum Briefing
+      </button>
+    </div>
+  </div>
+
+  <style>
+    .bernard{
+      color:var(--bernard-txt);
+      background:
+        radial-gradient(900px 520px at 12% -10%, color-mix(in oklab, var(--bernard-bg2) 34%, #fff) 0%, transparent 62%),
+        radial-gradient(900px 520px at 88% 0%,  color-mix(in oklab, var(--bernard-bg3) 34%, #fff) 0%, transparent 62%),
+        linear-gradient(180deg, var(--bernard-bg1), var(--bernard-bg2) 44%, var(--bernard-bg3));
+      padding: clamp(48px, 6vw, 92px) 0;
+    }
+    .bernard__wrap{ width:min(1160px, 92%); margin:0 auto; }
+
+    .bernard__eyebrow{ display:block; text-align:center; font-weight:900; letter-spacing:.14em; text-transform:uppercase; opacity:.72; margin-bottom:8px; }
+    .bernard__title{ text-align:center; font-weight:950; font-size:clamp(40px, 6.2vw, 72px); line-height:1.04; letter-spacing:-.02em; margin:0 0 6px; }
+    .bernard__subtitle{ text-align:center; font-size:clamp(17px, 2.2vw, 20px); opacity:.86; margin:0 0 20px; }
+
+    /* Intro Carousel */
+    .bernard-intro{ margin: 10px 0 18px; }
+    .bernard-intro__frame{ position:relative; border-radius: calc(var(--bernard-radius) + 6px); }
+    .bernard-intro__frame::before,.bernard-intro__frame::after{
+      content:""; position:absolute; top:0; bottom:0; width: 36px; pointer-events:none; z-index:2; opacity:0; transition: opacity .25s ease;
+    }
+    .bernard-intro__frame::before{ left:0; background: linear-gradient(90deg, color-mix(in oklab, var(--bernard-bg1) 75%, #fff), transparent); }
+    .bernard-intro__frame::after{ right:0; background: linear-gradient(270deg, color-mix(in oklab, var(--bernard-bg1) 75%, #fff), transparent); }
+
+    .bernard-intro__grid{ display:grid; gap:var(--bernard-gap); grid-template-columns: 1fr; }
+    @media (min-width: 880px){
+      .bernard-intro__grid{ grid-template-columns: repeat(3, 1fr); }
+      .bernard-intro__hint{ display:none; }
+    }
+    @media (max-width: 879px){
+      .bernard-intro__frame::before,.bernard-intro__frame::after{ opacity:1; }
+      .bernard-intro__grid{
+        --intro-side-gutter: clamp(14px, 4vw, 24px);
+        --intro-card-width: min(calc(100% - (var(--intro-side-gutter) * 2)), 560px);
+        display:flex; overflow-x:auto; gap:var(--bernard-gap);
+        padding: 2px calc((100% - var(--intro-card-width)) / 2) 14px;
+        scroll-snap-type:x mandatory;
+        scroll-padding-inline: calc((100% - var(--intro-card-width)) / 2);
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        scrollbar-width:none;
+      }
+      .bernard-intro__grid::-webkit-scrollbar{ display:none; }
+      .intro-card{
+        flex: 0 0 var(--intro-card-width);
+        scroll-snap-align:center;
+        scroll-snap-stop: always;
+      }
+      .bernard-intro__hint{
+        margin-top:8px; text-align:center; font-weight:800; color:var(--bernard-muted);
+        font-size:.92rem; opacity:.9;
+      }
+    }
+
+    .intro-card{
+      position:relative; overflow:hidden;
+      border-radius:var(--bernard-radius);
+      padding:18px;
+      background:#fff;
+      border:1px solid var(--bernard-outline);
+      box-shadow:var(--bernard-shadow);
+      isolation:isolate;
+      transition: transform .28s ease, box-shadow .28s ease, border-color .28s ease, filter .28s ease;
+    }
+    .intro-card::before{
+      content:""; position:absolute; inset:0; z-index:-1;
+      background-image: var(--intro-url);
+      background-size: cover; background-position:center;
+      opacity: calc(var(--intro-opa) / 100);
+      filter: saturate(.95) contrast(.97);
+    }
+    .intro-card.is-active{
+      border-color: color-mix(in oklab, var(--bernard-accent) 30%, #e1e4ff);
+      box-shadow: 0 22px 56px rgba(37,40,85,.14);
+      transform: translateY(-2px);
+    }
+    .intro-card__kicker{ display:inline-block; font-weight:950; letter-spacing:.10em; text-transform:uppercase; opacity:.72; margin-bottom:6px; }
+    .intro-card__title{ margin:0 0 6px; font-weight:950; font-size:1.12rem; letter-spacing:-.01em; }
+    .intro-card__text{ margin:0; color:var(--bernard-muted); line-height:1.38; }
+
+    /* Panel reorder */
+    .bernard__panel{
+      display:grid; gap:22px; margin-top:26px;
+      grid-template-columns: 1fr;
+      grid-template-areas: "right" "left";
+    }
+    @media (min-width: 980px){
+      .bernard__panel{
+        grid-template-columns: 1.04fr .96fr;
+        grid-template-areas: "left right";
+        align-items:start;
+        gap:24px;
+      }
+    }
+    .bernard__left{ grid-area:left; }
+    .bernard__right{ grid-area:right; display:flex; flex-direction:column; gap:14px; }
+    @media (min-width: 980px){ .bernard__right--sticky{ position: sticky; top: 22px; } }
+
+    .bernard-media--card{
+      border-radius:var(--bernard-radius);
+      border:1px solid var(--bernard-outline);
+      background:#fff;
+      box-shadow:var(--bernard-shadow);
+      overflow:hidden;
+      margin-bottom:12px;
+    }
+    .bernard-media--square{ aspect-ratio:1/1; }
+    .bernard-media--rect{ aspect-ratio:16/9; }
+    .bernard-media--card img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+    .bernard-desc{ padding:18px; }
+    .bernard-desc__title{ margin:0 0 8px; font-weight:950; font-size:1.14rem; }
+    .rte p{ margin:0 0 .65em; }
+
+    /* Form */
+    .bernard-form{
+      background:#fff;
+      padding:22px 20px;
+      border-radius:var(--bernard-radius);
+      border:1px solid color-mix(in oklab, var(--bernard-accent) 16%, #e6e6ef);
+      box-shadow: 0 18px 44px rgba(37,40,85,.10);
+    }
+    .bernard-head{ margin-bottom: 12px; }
+    .bernard__h3{ margin:0 0 10px; font-weight:950; letter-spacing:-.01em; }
+
+    /* Progress */
+    .bernard-progress{
+      border-radius: 16px;
+      padding: 12px 12px;
+      background: linear-gradient(180deg, color-mix(in oklab, var(--bernard-bg2) 30%, #fff), #fff);
+      border: 1px solid color-mix(in oklab, var(--bernard-accent) 14%, #e6e6ef);
+      box-shadow: 0 12px 28px rgba(37,40,85,.08);
+    }
+    .bernard-progress__top{ display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; }
+    .bernard-progress__step{ font-weight:950; }
+    .bernard-progress__msg{ color: var(--bernard-muted); font-weight:850; }
+    .bernard-progress__bar{
+      height: 10px;
+      border-radius: 999px;
+      margin-top: 10px;
+      background: color-mix(in oklab, var(--bernard-accent) 10%, #eef0ff);
+      overflow:hidden;
+    }
+    .bernard-progress__fill{
+      display:block; height:100%;
+      width: 33%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, color-mix(in oklab, var(--bernard-accent) 85%, #aab8ff), var(--bernard-bg3));
+      transition: width .35s cubic-bezier(.2,.9,.2,1);
+    }
+
+    /* Labels + premium badge */
+    .bernard-label{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      font-weight:900; margin:12px 0 6px; letter-spacing:-.005em;
+    }
+    .bernard-label--primary{ font-weight:950; }
+    .bernard-badge{
+      font-weight:950;
+      font-size:.82rem;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: color-mix(in oklab, var(--bernard-accent) 10%, #f3f5ff);
+      border: 1px solid color-mix(in oklab, var(--bernard-accent) 18%, #e6e6ef);
+      color: color-mix(in oklab, var(--bernard-txt) 68%, var(--bernard-muted));
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      transition: transform .18s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+    .bernard-label--primary:hover .bernard-badge{
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(37,40,85,.10);
+      border-color: color-mix(in oklab, var(--bernard-accent) 28%, #e1e4ff);
+    }
+    .bernard-badge--pulse{ position:relative; }
+    .bernard-badge--pulse::after{
+      content:"";
+      position:absolute; inset:-6px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 50% 50%, var(--bernard-ring-strong), transparent 60%);
+      opacity:0;
+      transform: scale(.92);
+      transition: opacity .25s ease, transform .25s ease;
+      pointer-events:none;
+    }
+    .bernard-input--primary:focus + .bernard-help,
+    .bernard-input--primary:focus{
+      /* focus already styled; keep clean */
+    }
+    .bernard-input--primary:focus-visible ~ .bernard-help{ opacity:1; }
+
+    /* Inputs */
+    .bernard-input{
+      width:100%;
+      border-radius:14px;
+      padding:13px 14px;
+      background:#fff;
+      border:1px solid color-mix(in oklab, var(--bernard-accent) 18%, #cfd3f3);
+      outline:none;
+      transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
+    .bernard-input:hover{
+      border-color: color-mix(in oklab, var(--bernard-accent) 28%, #cfd3f3);
+      box-shadow: 0 0 0 3px var(--bernard-ring);
+    }
+    .bernard-input:focus{
+      border-color: color-mix(in oklab, var(--bernard-accent) 88%, #8fb6ff);
+      box-shadow: 0 0 0 6px var(--bernard-ring-strong);
+      transform: translateY(-1px);
+    }
+
+    .bernard-input--primary{
+      border-radius: 18px;
+      padding: 16px 16px;
+      border: 2px solid color-mix(in oklab, var(--bernard-accent) 26%, #cfd3f3);
+      box-shadow: 0 8px 22px rgba(37,40,85,.06);
+      position: relative;
+    }
+    .bernard-input--primary:hover{
+      box-shadow: 0 14px 34px rgba(37,40,85,.12), 0 0 0 4px var(--bernard-ring);
+      border-color: color-mix(in oklab, var(--bernard-accent) 36%, #cfd3f3);
+    }
+    .bernard-input--primary:focus{
+      box-shadow: 0 18px 44px rgba(37,40,85,.16), 0 0 0 7px var(--bernard-ring-strong);
+      border-color: color-mix(in oklab, var(--bernard-accent) 95%, #8fb6ff);
+    }
+
+    .bernard-textarea{ min-height:150px; resize:vertical; }
+    .bernard-help{ margin-top:8px; color: var(--bernard-muted); font-weight:800; font-size:.95rem; line-height:1.35; }
+
+    .bernard-check{ display:flex; gap:10px; align-items:flex-start; margin-top:12px; }
+    .bernard-check input{ margin-top:4px; }
+
+    .bernard-btn{
+      width:100%; margin-top:14px; border:0; cursor:pointer; font-weight:950;
+      padding:16px 18px; border-radius:16px; color:#fff;
+      background:
+        radial-gradient(120% 100% at 0% 0%, color-mix(in oklab, var(--bernard-accent) 94%, #fff) 0%, transparent 60%),
+        linear-gradient(90deg, color-mix(in oklab, var(--bernard-accent) 86%, #aab8ff), var(--bernard-bg3));
+      box-shadow: 0 18px 44px color-mix(in oklab, var(--bernard-accent) 24%, transparent);
+      transition: transform .08s ease, box-shadow .2s ease, filter .2s ease;
+    }
+    .bernard-btn:hover{ filter:brightness(1.03); box-shadow: 0 24px 56px color-mix(in oklab, var(--bernard-accent) 30%, transparent); }
+    .bernard-btn:active{ transform: translateY(1px); }
+
+    .bernard-trust{
+      text-align:center; font-weight:950; margin-top:10px;
+      background: linear-gradient(90deg, color-mix(in oklab, var(--bernard-accent) 40%, #6fb7ff), var(--bernard-bg2));
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+      line-height:1.25;
+    }
+
+    /* Detail panel */
+    .bernard-detail{ margin-top: 14px; }
+    .bernard-detail__toggle{
+      width:100%;
+      border: 1px solid color-mix(in oklab, var(--bernard-accent) 16%, #e6e6ef);
+      background: linear-gradient(180deg, color-mix(in oklab, #ffffff 94%, var(--bernard-bg2)), #fff);
+      border-radius: 16px;
+      padding: 14px 14px;
+      cursor:pointer;
+      text-align:left;
+      box-shadow: 0 12px 30px rgba(37,40,85,.08);
+      transition: transform .15s ease, box-shadow .25s ease, border-color .25s ease;
+    }
+    .bernard-detail__toggle:hover{
+      transform: translateY(-1px);
+      box-shadow: 0 18px 44px rgba(37,40,85,.12);
+      border-color: color-mix(in oklab, var(--bernard-accent) 26%, #e1e4ff);
+    }
+    .bernard-detail__toggleLabel{ display:block; font-weight:950; letter-spacing:-.01em; }
+    .bernard-detail__toggleMeta{ display:block; margin-top:4px; color: var(--bernard-muted); font-weight:800; font-size:.95rem; }
+
+    .bernard-detail__panel{
+      margin-top: 10px;
+      border-radius: 18px;
+      border: 1px solid color-mix(in oklab, var(--bernard-accent) 16%, #e6e6ef);
+      background:#fff;
+      box-shadow: 0 16px 44px rgba(37,40,85,.10);
+      overflow:hidden;
+    }
+    .bernard-detail__tabs{
+      display:flex; gap:10px;
+      padding: 12px;
+      background: linear-gradient(180deg, color-mix(in oklab, var(--bernard-bg2) 34%, #fff), #fff);
+      border-bottom: 1px solid color-mix(in oklab, var(--bernard-accent) 10%, #eef0ff);
+    }
+    .bernard-detail__tab{
+      flex:1;
+      border:1px solid color-mix(in oklab, var(--bernard-accent) 16%, #e6e6ef);
+      background:#fff;
+      border-radius: 14px;
+      padding: 12px 10px;
+      cursor:pointer;
+      font-weight:950;
+      transition: transform .12s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+    .bernard-detail__tab:hover{
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px rgba(37,40,85,.10);
+      border-color: color-mix(in oklab, var(--bernard-accent) 26%, #e1e4ff);
+    }
+    .bernard-detail__tab.is-active{
+      border-color: color-mix(in oklab, var(--bernard-accent) 42%, #cfd3f3);
+      box-shadow: 0 14px 30px rgba(37,40,85,.12);
+      background: linear-gradient(180deg, color-mix(in oklab, var(--bernard-accent) 10%, #fff), #fff);
+    }
+
+    .bernard-detail__views{ padding: 0 12px 12px; }
+    .bernard-detail__view{
+      overflow:hidden;
+      max-height: 0;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: max-height .38s cubic-bezier(.2,.9,.2,1), opacity .28s ease, transform .28s ease;
+      will-change: max-height, opacity, transform;
+    }
+    .bernard-detail__view.is-open{
+      max-height: 560px;
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .bernard-detail__label{ font-weight:950; margin: 12px 0 8px; letter-spacing:-.01em; }
+    .bernard-detail__textarea{ min-height: 160px; }
+
+    .bernard-detail__saved{
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: color-mix(in oklab, var(--bernard-accent) 10%, #f3f5ff);
+      border: 1px solid color-mix(in oklab, var(--bernard-accent) 16%, #e6e6ef);
+      font-weight: 950;
+      color: color-mix(in oklab, var(--bernard-txt) 70%, var(--bernard-muted));
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity .25s ease, transform .25s ease;
+    }
+    .bernard-detail__saved.is-show{ opacity: 1; transform: translateY(0); }
+
+    /* Validation pulse */
+    .bernard-pulse{ animation: bernardPulse .7s ease; }
+    @keyframes bernardPulse{
+      0%   { box-shadow: 0 0 0 0 var(--bernard-ring-strong); }
+      40%  { box-shadow: 0 0 0 10px var(--bernard-ring-strong); }
+      100% { box-shadow: 0 0 0 0 var(--bernard-ring-strong); }
+    }
+
+    /* Thumb */
+    .bernard-thumb{
+      height: var(--bernard-thumb-h);
+      border-radius:18px; overflow:hidden;
+      border:1px solid var(--bernard-outline);
+      background:#fff;
+      box-shadow:0 18px 44px rgba(37,40,85,.10);
+    }
+    .bernard-thumb img{ width:100%; height:100%; object-fit:cover; display:block; transition: transform .5s ease; }
+    .bernard-thumb:hover img{ transform: scale(1.02); }
+
+    /* Sticky CTA */
+    .bernard-sticky{
+      position: fixed; left: 0; right: 0; bottom: 0;
+      z-index: 60;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      display: none;
+      pointer-events: none;
+    }
+    @media (max-width: 979px){
+      .bernard-sticky{ display:block; }
+      .bernard{ padding-bottom: calc(clamp(48px, 6vw, 92px) + 86px); }
+    }
+    .bernard-sticky__inner{
+      width: min(980px, 92%);
+      margin: 0 auto;
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      padding: 12px 12px;
+      border-radius: 18px;
+      background: color-mix(in oklab, #ffffff 92%, var(--bernard-bg2));
+      border: 1px solid color-mix(in oklab, var(--bernard-accent) 18%, #e6e6ef);
+      box-shadow: 0 20px 60px rgba(15,18,37,.16);
+      backdrop-filter: blur(10px);
+      pointer-events: auto;
+      transform: translateY(14px);
+      opacity: 0;
+      transition: transform .22s ease, opacity .22s ease;
+    }
+    .bernard-sticky.is-visible .bernard-sticky__inner{ transform: translateY(0); opacity: 1; }
+    .bernard-sticky__label{ font-weight: 950; letter-spacing: -.01em; line-height: 1.1; }
+    .bernard-sticky__meta{ display:flex; align-items:center; gap:8px; font-weight:850; color:var(--bernard-muted); font-size:.95rem; margin-top:2px; flex-wrap:wrap; }
+    .bernard-sticky__price{ color: var(--bernard-txt); font-weight: 950; }
+    .bernard-sticky__dot{ opacity:.55; }
+    .bernard-sticky__btn{
+      border:0; cursor:pointer; border-radius:14px;
+      padding: 12px 14px; font-weight: 950; color:#fff;
+      background:
+        radial-gradient(120% 100% at 0% 0%, color-mix(in oklab, var(--bernard-accent) 94%, #fff) 0%, transparent 60%),
+        linear-gradient(90deg, color-mix(in oklab, var(--bernard-accent) 86%, #aab8ff), var(--bernard-bg3));
+      box-shadow: 0 16px 36px color-mix(in oklab, var(--bernard-accent) 22%, transparent);
+      transition: transform .08s ease, filter .2s ease, box-shadow .2s ease;
+      white-space: nowrap;
+    }
+    .bernard-sticky__btn:hover{ filter:brightness(1.03); box-shadow: 0 20px 44px color-mix(in oklab, var(--bernard-accent) 28%, transparent); }
+    .bernard-sticky__btn:active{ transform: translateY(1px); }
+
+    /* Entrance */
+    .bernard-animate{ opacity:0; transform: translateY(10px); transition: opacity .55s ease, transform .55s ease; will-change: transform, opacity; }
+    .bernard-animate.is-in{ opacity:1; transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce){
+      .bernard-animate{ opacity:1; transform:none; transition:none; }
+      .intro-card, .bernard-detail__view, .bernard-sticky__inner, .bernard-progress__fill{ transition:none !important; }
+      .bernard-pulse{ animation:none !important; }
+    }
+  </style>
+
+  <script>
+    (function(){
+      var root = document.currentScript && document.currentScript.closest('.bernard');
+      if(!root) return;
+
+      // Reveal
+      var animated = root.querySelectorAll('.bernard-animate');
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function(entries){
+          entries.forEach(function(e){
+            if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+          });
+        }, { threshold: 0.12 });
+        animated.forEach(function(el){ io.observe(el); });
+      } else {
+        animated.forEach(function(el){ el.classList.add('is-in'); });
+      }
+
+      // Sticky show/hide
+      var sticky = root.querySelector('.bernard-sticky');
+      var order = root.querySelector('#bernard-order');
+      if(sticky && order && 'IntersectionObserver' in window){
+        var orderIO = new IntersectionObserver(function(entries){
+          entries.forEach(function(e){
+            sticky.classList.toggle('is-visible', !e.isIntersecting);
+          });
+        }, { threshold: 0.15 });
+        orderIO.observe(order);
+      } else if (sticky) {
+        sticky.classList.add('is-visible');
+      }
+
+      // Sticky scroll
+      if(sticky){
+        sticky.addEventListener('click', function(e){
+          var btn = e.target.closest('[data-scrollto]');
+          if(!btn) return;
+          var sel = btn.getAttribute('data-scrollto');
+          var target = root.querySelector(sel);
+          if(!target) return;
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          setTimeout(function(){
+            var field = root.querySelector('#bernard-song');
+            if(field && field.focus) field.focus({ preventScroll: true });
+          }, 350);
+        });
+      }
+
+      // Price update
+      var stickyPriceEl = root.querySelector('#bernard-sticky-price');
+      var variantSelect = root.querySelector('#bernard-variant');
+      function formatMoneyCents(cents){
+        try {
+          if (window.Shopify && Shopify.formatMoney) {
+            return Shopify.formatMoney(cents, (window.theme && theme.moneyFormat) || "{{ shop.money_format }}");
+          }
+        } catch(e){}
+        var v = (cents/100).toFixed(2).replace('.',',');
+        return v;
+      }
+      if (variantSelect && stickyPriceEl) {
+        variantSelect.addEventListener('change', function(){
+          var opt = variantSelect.options[variantSelect.selectedIndex];
+          var cents = opt && opt.getAttribute('data-price');
+          if (cents) stickyPriceEl.textContent = formatMoneyCents(parseInt(cents, 10));
+        });
+      }
+
+      // Intro active card highlight (mobile)
+      var intro = root.querySelector('[data-intro]');
+      if(intro && 'IntersectionObserver' in window){
+        var cards = intro.querySelectorAll('.intro-card');
+        var cio = new IntersectionObserver(function(entries){
+          entries.forEach(function(e){
+            if(e.isIntersecting) e.target.classList.add('is-active');
+            else e.target.classList.remove('is-active');
+          });
+        }, { root: intro, threshold: 0.62 });
+        cards.forEach(function(c){ cio.observe(c); });
+      }
+
+      // Detail panel tabs
+      var detail = root.querySelector('.bernard-detail');
+      if(detail){
+        var toggle = detail.querySelector('.bernard-detail__toggle');
+        var panel  = detail.querySelector('.bernard-detail__panel');
+        var tabs   = detail.querySelectorAll('.bernard-detail__tab');
+        var views  = detail.querySelectorAll('.bernard-detail__view');
+        var saved  = detail.querySelector('#bernard-detail-saved');
+        var detailInputs = detail.querySelectorAll('[data-detail]');
+
+        function setActive(key){
+          tabs.forEach(function(t){
+            var on = t.getAttribute('data-tab') === key;
+            t.classList.toggle('is-active', on);
+            t.setAttribute('aria-selected', on ? 'true' : 'false');
+          });
+          views.forEach(function(v){
+            var on = v.getAttribute('data-view') === key;
+            v.classList.toggle('is-open', on);
+          });
+        }
+        function openPanel(){
+          panel.hidden = false;
+          toggle.setAttribute('aria-expanded','true');
+          setActive('text');
+          panel.scrollIntoView({ behavior:'smooth', block:'nearest' });
+          setTimeout(function(){
+            var v = detail.querySelector('.bernard-detail__view.is-open textarea');
+            if(v && v.focus) v.focus({ preventScroll:true });
+          }, 220);
+        }
+        function closePanel(){
+          toggle.setAttribute('aria-expanded','false');
+          panel.hidden = true;
+        }
+
+        toggle.addEventListener('click', function(){
+          var expanded = toggle.getAttribute('aria-expanded') === 'true';
+          if(expanded) closePanel(); else openPanel();
+        });
+
+        tabs.forEach(function(t){
+          t.addEventListener('click', function(){
+            var key = t.getAttribute('data-tab');
+            if(panel.hidden){ panel.hidden=false; toggle.setAttribute('aria-expanded','true'); }
+            setActive(key);
+            setTimeout(function(){
+              var v = detail.querySelector('.bernard-detail__view.is-open textarea');
+              if(v && v.focus) v.focus({ preventScroll:true });
+            }, 220);
+          });
+        });
+
+        // Saved indicator (on typing)
+        var saveTimer = null;
+        detailInputs.forEach(function(inp){
+          inp.addEventListener('input', function(){
+            if(!saved) return;
+            saved.classList.remove('is-show');
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(function(){
+              var any = false;
+              detailInputs.forEach(function(i){ if((i.value||'').trim().length > 0) any = true; });
+              if(any) saved.classList.add('is-show');
+            }, 260);
+          });
+        });
+      }
+
+      // Guided progress (Song -> Wishes -> Ready) + copy improvement
+      var song = root.querySelector('#bernard-song');
+      var wishes = root.querySelector('#bernard-wishes');
+      var stepEl = root.querySelector('#bernard-step');
+      var msgEl = root.querySelector('#bernard-progress-msg');
+      var fillEl = root.querySelector('#bernard-progress-fill');
+      var barEl = root.querySelector('.bernard-progress__bar');
+
+      function computeStep(){
+        var s = (song && song.value || '').trim().length > 0;
+        var w = (wishes && wishes.value || '').trim().length > 0;
+
+        var step = 1;
+        var msg = 'Dauert ca. 60 Sekunden – starte mit dem Titel.';
+        if(s && !w){ step = 2; msg = 'Perfekt. Jetzt 1–3 Sätze: Stimmung + Anlass.'; }
+        if(s && w){ step = 3; msg = 'Sieht gut aus – du kannst jetzt bestellen.'; }
+
+        if(stepEl) stepEl.textContent = String(step);
+        if(msgEl) msgEl.textContent = msg;
+        if(fillEl) fillEl.style.width = (step === 1 ? '33%' : step === 2 ? '66%' : '100%');
+        if(barEl) barEl.setAttribute('aria-valuenow', String(step));
+      }
+      if(song) song.addEventListener('input', computeStep);
+      if(wishes) wishes.addEventListener('input', computeStep);
+      computeStep();
+
+      // Smart validation on submit (no browser popup)
+      var form = root.querySelector('#bernard-product-form');
+      if(form && song){
+        form.addEventListener('submit', function(e){
+          var needSong = song.hasAttribute('required');
+          var hasSong = (song.value || '').trim().length > 0;
+
+          if(needSong && !hasSong){
+            e.preventDefault();
+            song.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(function(){
+              song.classList.remove('bernard-pulse');
+              void song.offsetWidth;
+              song.classList.add('bernard-pulse');
+              song.focus({ preventScroll: true });
+            }, 250);
+
+            if(msgEl) msgEl.textContent = 'Kurz den Titel eintragen – dann bist du bereit.';
+            return;
+          }
+        });
+      }
+    })();
+  </script>
+</section>
+{% endunless %}
+
+{% schema %}
+{
+  "name": "bernard",
+  "settings": [
+    { "type": "checkbox", "id": "use_product_title", "label": "Produkttitel automatisch verwenden", "default": true },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Unikat · individuell komponiert" },
+    { "type": "text", "id": "title", "label": "Titel (falls Produkttitel nicht genutzt wird)", "default": "Produktüberschrift" },
+    { "type": "text", "id": "subtitle", "label": "Untertitel (optional)", "default": "Dein Moment als Sound – präzise produziert, emotional auf den Punkt." },
+
+    { "type": "checkbox", "id": "use_product_description", "label": "Produktbeschreibung verwenden", "default": true },
+    { "type": "text", "id": "left_desc_title", "label": "Eigene Beschreibung — Titel", "default": "Was du bekommst" },
+    { "type": "richtext", "id": "left_desc", "label": "Eigene Beschreibung — Text", "default": "<p>Ein komplett neues Musikstück – nur für dich. Basierend auf deinem Anlass, deinem Text und deiner Stilrichtung. Studio-Mix &amp; Master inklusive.</p><p><strong>Entwurf in bis zu 3 Tagen</strong> – schnell, diskret, hochwertig.</p>" },
+
+    { "type": "image_picker", "id": "media_image", "label": "Quadratisches Hauptbild (Fallback: Produktbild)" },
+    { "type": "text", "id": "media_alt", "label": "Alt-Text Hauptbild", "default": "Produktbild" },
+    { "type": "image_picker", "id": "secondary_image", "label": "Unteres Bild 16:9 (Fallback: 2. Medienbild)" },
+    { "type": "text", "id": "secondary_alt", "label": "Alt-Text unteres Bild", "default": "Weitere Produktansicht" },
+
+    { "type": "text", "id": "form_title", "label": "Formular-Titel", "default": "Briefing & Bestellung" },
+    { "type": "text", "id": "label_variant", "label": "Label: Variante", "default": "Wähle dein Paket" },
+    { "type": "text", "id": "label_song_name", "label": "Label: Songname", "default": "Songname / Titel" },
+    { "type": "checkbox", "id": "song_required", "label": "Songname Pflichtfeld", "default": true },
+    { "type": "text", "id": "label_song_link", "label": "Label: Referenzsong-Link", "default": "Referenzsong (YouTube/Spotify)" },
+    { "type": "text", "id": "placeholder_song_link", "label": "Platzhalter Songlink", "default": "https://…" },
+    { "type": "text", "id": "label_wishes", "label": "Label: Wünsche", "default": "Deine Wünsche" },
+
+    { "type": "checkbox", "id": "show_consent", "label": "DSGVO-Checkbox zeigen", "default": true },
+    { "type": "richtext", "id": "consent_text", "label": "DSGVO-Hinweis", "default": "<p>Ich stimme der Verarbeitung meiner Daten gem&auml;&szlig; Datenschutzerkl&auml;rung zu.</p>" },
+
+    { "type": "text", "id": "btn_text", "label": "Button-Text", "default": "In den Warenkorb" },
+
+    { "type": "checkbox", "id": "show_right_thumb", "label": "Rechtes Abschlussbild anzeigen", "default": true },
+    { "type": "image_picker", "id": "right_thumb_image", "label": "Rechtes Abschlussbild (unter Formular)" },
+    { "type": "text", "id": "right_thumb_alt", "label": "Alt-Text rechtes Bild", "default": "Mood" },
+    { "type": "range", "id": "right_thumb_height", "label": "Höhe rechtes Bild (px)", "min": 0, "max": 1000, "step": 10, "default": 300 },
+
+    { "type": "color", "id": "bg_from", "label": "Hintergrund Hellblau", "default": "#F2F7FF" },
+    { "type": "color", "id": "bg_mid", "label": "Hintergrund Hellviolett", "default": "#F2EAFF" },
+    { "type": "color", "id": "bg_to", "label": "Hintergrund Hellrosa", "default": "#FFEFF6" },
+    { "type": "color", "id": "accent", "label": "Akzentfarbe", "default": "#6E7BFF" },
+    { "type": "color", "id": "card_bg", "label": "Kartenhintergrund", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Textfarbe", "default": "#0F1225" },
+    { "type": "color", "id": "muted_color", "label": "Sekundärtext", "default": "#6D7290" }
+  ],
+  "blocks": [
+    {
+      "type": "intro_card",
+      "name": "Top-Kästchen",
+      "limit": 3,
+      "settings": [
+        { "type": "text", "id": "kicker", "label": "Kicker", "default": "Handlung" },
+        { "type": "text", "id": "title", "label": "Titel", "default": "In 60 Sekunden startklar" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Songtitel + Wunschgefühl. Optional Referenzsong. Bestellen – wir übernehmen den Rest." },
+        { "type": "image_picker", "id": "bg_image", "label": "Hintergrundbild (optional)" },
+        { "type": "range", "id": "bg_opacity", "label": "Bild-Deckkraft (%)", "min": 0, "max": 100, "step": 1, "default": 8 }
+      ]
+    }
+  ],
+  "max_blocks": 15,
+  "presets": [
+    {
+      "name": "bernard",
+      "blocks": [
+        { "type": "intro_card", "settings": { "kicker": "Handlung", "title": "In 60 Sekunden bestellt", "text": "Titel eintragen. Wunschgefühl kurz beschreiben. Klick – fertig.", "bg_opacity": 8 } },
+        { "type": "intro_card", "settings": { "kicker": "Studio", "title": "Kein Template. Nur du.", "text": "Ein neues Stück – komponiert für deinen Moment. Studio-Mix & Master inklusive.", "bg_opacity": 8 } },
+        { "type": "intro_card", "settings": { "kicker": "Vertrauen", "title": "Privat & schnell", "text": "Vertraulich verarbeitet – und ein erster Entwurf in bis zu 3 Tagen.", "bg_opacity": 8 } }
+      ]
+    }
+  ]
+}
+{% endschema %}

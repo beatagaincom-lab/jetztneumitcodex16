@@ -1,0 +1,215 @@
+{% comment %}
+  Section: Personal Song Form
+  Shopify-konforme Section mit Formular, Verlaufshintergrund und Step-Anleitung.
+  Hinweis: Datei-Uploads benötigen eine App (z. B. UploadKit).
+{% endcomment %}
+
+<section class="ba-personal-song" style="--ba-bg-from: {{ section.settings.bg_from }}; --ba-bg-to: {{ section.settings.bg_to }}; --ba-accent: {{ section.settings.accent }}; --ba-card: {{ section.settings.card_bg }}; --ba-text: {{ section.settings.text_color }}; --ba-muted: {{ section.settings.muted_color }};">
+  <div class="ba-wrap">
+    <!-- Hero -->
+    <header class="ba-hero">
+      <h1 class="ba-title">{{ section.settings.hero_title }}</h1>
+      <p class="ba-subtitle">{{ section.settings.hero_subtitle }}</p>
+      {% if section.settings.hero_hint != blank %}
+        <p class="ba-hint">{{ section.settings.hero_hint }}</p>
+      {% endif %}
+    </header>
+
+    <!-- Formular -->
+    <div class="ba-form-card">
+      {% form 'contact', id: 'ba-personal-song-form', class: 'ba-form' %}
+        {% if form.posted_successfully? %}
+          <div class="ba-alert ba-alert--success">{{ section.settings.success_text }}</div>
+        {% endif %}
+        {% if form.errors %}
+          <div class="ba-alert ba-alert--error">
+            <ul>
+              {% for field in form.errors %}
+                <li>{{ form.errors.translated_fields[field] | capitalize }} – {{ form.errors.messages[field] }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+
+        <!-- Songname -->
+        <label class="ba-label" for="song_name">{{ section.settings.label_song_name }}</label>
+        <input class="ba-input" id="song_name" type="text" name="contact[Songname]" placeholder="{{ section.settings.placeholder_song_name }}" required>
+
+        <!-- Songlink -->
+        <label class="ba-label" for="song_link">{{ section.settings.label_song_link }}</label>
+        <input class="ba-input" id="song_link" type="url" name="contact[Songlink]" placeholder="{{ section.settings.placeholder_song_link }}">
+
+        <!-- Datei-Upload -->
+        <label class="ba-label" for="song_file">{{ section.settings.label_song_file }}</label>
+        <input class="ba-input ba-input--file" id="song_file" type="file" accept=".mp3,.wav,.m4a" name="ba-file-placeholder">
+        <p class="ba-small">{{ section.settings.upload_note }}</p>
+
+        <!-- Wünsche -->
+        <label class="ba-label" for="wishes">{{ section.settings.label_wishes }}</label>
+        <textarea class="ba-input ba-textarea" id="wishes" rows="5" name="contact[Wünsche & Ideen]" placeholder="{{ section.settings.placeholder_wishes }}"></textarea>
+
+        <!-- E-Mail -->
+        <label class="ba-label" for="email">{{ section.settings.label_email }}</label>
+        <input class="ba-input" id="email" type="email" name="contact[email]" placeholder="{{ section.settings.placeholder_email }}" required>
+
+        <!-- DSGVO -->
+        <label class="ba-check">
+          <input type="checkbox" name="contact[Einwilligung]" required>
+          <span>{{ section.settings.consent_text }}</span>
+        </label>
+
+        <!-- Zusatz-HTML -->
+        <div class="ba-extra">{{ section.settings.extra_html }}</div>
+
+        <!-- Absenden -->
+        <button class="ba-btn" type="submit">
+          <span>{{ section.settings.submit_text }}</span>
+          <span aria-hidden="true">🎵</span>
+        </button>
+
+      {% endform %}
+      <p class="ba-trust">{{ section.settings.trust_badge }}</p>
+    </div>
+
+    <!-- How it works -->
+    <div class="ba-how">
+      <h2 class="ba-how__title">{{ section.settings.how_title }}</h2>
+      <div class="ba-how__grid">
+        {% for block in section.blocks %}
+          <div class="ba-step">
+            <div class="ba-step__badge">{{ forloop.index }}</div>
+            <h3 class="ba-step__title">{{ block.settings.step_title }}</h3>
+            <p class="ba-step__text">{{ block.settings.step_text }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .ba-personal-song{
+      background:
+        radial-gradient(1200px 600px at 20% 0%, color-mix(in oklab, var(--ba-bg-to) 22%, white) 0%, transparent 60%),
+        linear-gradient(180deg, var(--ba-bg-from), var(--ba-bg-to));
+      color: var(--ba-text);
+      padding: clamp(24px, 4vw, 48px) 0 64px;
+    }
+    .ba-wrap{ width:min(1100px, 92%); margin:0 auto; }
+    .ba-title{ text-align:center; font-weight:800; font-size:clamp(28px,5vw,56px); line-height:1.08; margin:0 0 10px; }
+    .ba-subtitle{ text-align:center; font-size:clamp(16px,2.2vw,28px); opacity:.9; margin:0 0 4px; }
+    .ba-hint{ text-align:center; opacity:.75; margin:0 0 28px; }
+
+    .ba-form-card{
+      background: color-mix(in oklab, var(--ba-card) 92%, white 8%);
+      border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,.08);
+      padding: clamp(18px,3vw,36px); margin:20px auto 36px; max-width:1000px;
+      border: 1px solid color-mix(in oklab, var(--ba-card) 70%, var(--ba-accent) 30%);
+    }
+    .ba-label{ display:block; font-weight:700; margin:18px 0 8px; }
+    .ba-input{
+      width:100%; border-radius:14px; border:1px solid color-mix(in oklab, var(--ba-accent) 25%, #bbb 75%);
+      padding:14px 16px; background:white; outline:none; transition:box-shadow .2s, border-color .2s;
+    }
+    .ba-input:focus{ border-color:var(--ba-accent); box-shadow:0 0 0 4px color-mix(in oklab,var(--ba-accent) 30%,transparent); }
+    .ba-input--file{ padding:12px; background:#fff9ff; }
+    .ba-textarea{ resize:vertical; min-height:140px; }
+    .ba-check{ display:flex; gap:10px; align-items:flex-start; margin:14px 0 6px; font-size:.95rem; }
+    .ba-check input{ margin-top:3px; }
+
+    .ba-small{ font-size:.85rem; color:var(--ba-muted); margin-top:6px; }
+    .ba-alert{ padding:12px 14px; border-radius:12px; margin-bottom:12px; font-weight:600; }
+    .ba-alert--success{ background:#effced; border:1px solid #bde5b7; }
+    .ba-alert--error{ background:#fff1f1; border:1px solid #ffcccc; }
+
+    .ba-btn{
+      margin-top:18px; width:100%; border:0; cursor:pointer; font-weight:800;
+      padding:16px 18px; border-radius:16px; color:#fff;
+      background:linear-gradient(90deg, color-mix(in oklab,var(--ba-accent) 92%, #fff 8%), var(--ba-bg-to));
+      box-shadow:0 8px 24px color-mix(in oklab,var(--ba-accent) 35%, transparent);
+      display:flex; align-items:center; justify-content:center; gap:8px; font-size:1.05rem;
+    }
+
+    .ba-trust{
+      text-align:center; font-weight:800; margin-top:12px;
+      background:linear-gradient(90deg, color-mix(in oklab,var(--ba-accent) 40%, #fff), color-mix(in oklab,var(--ba-bg-to) 40%, #fff));
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+
+    .ba-how{ margin-top:36px; }
+    .ba-how__title{ text-align:center; font-size:clamp(22px,3vw,34px); margin-bottom:18px; }
+    .ba-how__grid{ display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); }
+    .ba-step{
+      background:white; border:1px solid color-mix(in oklab,var(--ba-accent) 20%, #ddd 80%);
+      border-radius:20px; padding:22px; box-shadow:0 10px 30px rgba(0,0,0,.08);
+    }
+    .ba-step__badge{
+      width:42px; height:42px; border-radius:50%;
+      background:linear-gradient(180deg, color-mix(in oklab,var(--ba-accent) 80%, #fff), var(--ba-bg-to));
+      color:#fff; display:grid; place-items:center; font-weight:900; margin-bottom:10px;
+    }
+  </style>
+</section>
+
+{% schema %}
+{
+  "name": "Personal Song – Formular",
+  "settings": [
+    { "type": "text", "id": "hero_title", "label": "Hero Titel", "default": "Dein persönlicher Song" },
+    { "type": "text", "id": "hero_subtitle", "label": "Hero Untertitel", "default": "Individuell wie du." },
+    { "type": "text", "id": "hero_hint", "label": "Einleitung / Hinweis", "default": "Lade deine Idee hoch, beschreibe deine Wünsche – und wir erschaffen deinen Song." },
+
+    { "type": "text", "id": "label_song_name", "label": "Label: Songname", "default": "Name des Songs / Wunsch-Titel" },
+    { "type": "text", "id": "placeholder_song_name", "label": "Platzhalter: Songname", "default": "z. B. Mein Lieblingslied" },
+
+    { "type": "text", "id": "label_song_link", "label": "Label: Songlink", "default": "Link zum Song (optional)" },
+    { "type": "text", "id": "placeholder_song_link", "label": "Platzhalter: Songlink", "default": "YouTube, Spotify oder SoundCloud Link" },
+
+    { "type": "text", "id": "label_song_file", "label": "Label: Datei-Upload", "default": "Oder lade deine eigene Aufnahme hoch (optional)" },
+    { "type": "text", "id": "upload_note", "label": "Hinweis unter Upload", "default": "Hinweis: Für echte Datei-Uploads verwende bitte eine Upload-App. Ohne App wird die Datei nicht übertragen." },
+
+    { "type": "text", "id": "label_wishes", "label": "Label: Wünsche", "default": "Deine Wünsche & Ideen" },
+    { "type": "text", "id": "placeholder_wishes", "label": "Platzhalter: Wünsche", "default": "Beschreibe, wie dein Song klingen soll… Text ändern? Stimmung anpassen? Anlass?" },
+
+    { "type": "text", "id": "label_email", "label": "Label: E-Mail", "default": "E-Mail-Adresse *" },
+    { "type": "text", "id": "placeholder_email", "label": "Platzhalter: E-Mail", "default": "deine@email.de" },
+
+    { "type": "richtext", "id": "consent_text", "label": "DSGVO Zustimmungstext", "default": "<p>Ich stimme der Verarbeitung meiner Daten gemäß der Datenschutzerklärung zu und akzeptiere die AGB. Alle hochgeladenen Dateien bleiben vertraulich.</p>" },
+
+    { "type": "text", "id": "submit_text", "label": "Button-Text", "default": "Jetzt Song einsenden" },
+    { "type": "text", "id": "success_text", "label": "Erfolgsmeldung", "default": "Danke! Wir melden uns, bevor wir mit der Produktion starten." },
+    { "type": "text", "id": "trust_badge", "label": "Trust-Badge", "default": "100% Vertraulich & Sicher" },
+
+    { "type": "text", "id": "how_title", "label": "Überschrift „So funktioniert’s“", "default": "So funktioniert’s" },
+
+    { "type": "html", "id": "extra_html", "label": "Zusatz-HTML (z. B. Upload-App-Widget)", "default": "<!-- optional: Upload Widget hier -->" },
+
+    { "type": "color", "id": "bg_from", "label": "Hintergrund – Verlauf von", "default": "#fde1ef" },
+    { "type": "color", "id": "bg_to", "label": "Hintergrund – Verlauf nach", "default": "#dbc8ff" },
+    { "type": "color", "id": "accent", "label": "Akzent (Violett)", "default": "#8a6cff" },
+    { "type": "color", "id": "card_bg", "label": "Kartenhintergrund", "default": "#ffffff" },
+    { "type": "color", "id": "text_color", "label": "Textfarbe", "default": "#1a1430" },
+    { "type": "color", "id": "muted_color", "label": "Sekundärtext", "default": "#6c6588" }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Schritt",
+      "settings": [
+        { "type": "text", "id": "step_title", "label": "Titel", "default": "Hochladen" },
+        { "type": "text", "id": "step_text", "label": "Beschreibung", "default": "Lade deinen Song oder deine Idee hoch – ganz einfach per Link oder Datei." }
+      ]
+    }
+  ],
+  "max_blocks": 3,
+  "presets": [
+    {
+      "name": "Personal Song – Formular",
+      "blocks": [
+        { "type": "step", "settings": { "step_title": "Hochladen", "step_text": "Lade deinen Song oder deine Idee hoch – ganz einfach per Link oder Datei." } },
+        { "type": "step", "settings": { "step_title": "Beschreiben", "step_text": "Sag uns, wie dein Song klingen soll – Text, Stimmung, Anlass, alles ist möglich." } },
+        { "type": "step", "settings": { "step_title": "Genießen", "step_text": "Wir erstellen deinen personalisierten Song und liefern ihn direkt zu dir." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

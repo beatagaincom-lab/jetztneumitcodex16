@@ -1,0 +1,307 @@
+﻿/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "beatagain-hero",
+      "settings": {
+        "primary_link": "#erlebnisse",
+        "secondary_link": "#vorschauen",
+        "nav_cta_link": "#beatagain-order"
+      }
+    },
+    "occasions": {
+      "type": "beatagain-occasions",
+      "blocks": {
+        "occasion_1": {
+          "type": "occasion",
+          "settings": {
+            "title": "Geburtstag",
+            "copy": "Eine Welt aus Bildern, Stimmen, Überraschungen und Freude - persönlich gestaltet für einen unvergesslichen Tag.",
+            "mood": "warm, golden, lebendig",
+            "prefill_value": "Geburtstag",
+            "tone": "birthday",
+            "cta_label": "Entdecken",
+            "link": "#beatagain-order"
+          }
+        },
+        "occasion_2": {
+          "type": "occasion",
+          "settings": {
+            "title": "Hochzeit & Verlobung",
+            "copy": "Elegante digitale Erlebniswelten für Liebe, Versprechen und gemeinsame Geschichten.",
+            "mood": "hell, fein, poetisch",
+            "prefill_value": "Hochzeit",
+            "tone": "wedding",
+            "cta_label": "Entdecken",
+            "link": "#beatagain-order"
+          }
+        },
+        "occasion_3": {
+          "type": "occasion",
+          "settings": {
+            "title": "Jubiläum",
+            "copy": "Für Jahre voller Erinnerungen, gemeinsamer Wege und besonderer Augenblicke.",
+            "mood": "edel, klassisch, bedeutsam",
+            "prefill_value": "Jubiläum",
+            "tone": "jubilee",
+            "cta_label": "Entdecken",
+            "link": "#beatagain-order"
+          }
+        },
+        "occasion_4": {
+          "type": "occasion",
+          "settings": {
+            "title": "Baby & Familie",
+            "copy": "Sanfte, liebevolle digitale Räume für neue Kapitel, Familie und Nähe.",
+            "mood": "weich, sanft, liebevoll",
+            "prefill_value": "Baby & Familie",
+            "tone": "family",
+            "cta_label": "Entdecken",
+            "link": "#beatagain-order"
+          }
+        },
+        "occasion_5": {
+          "type": "occasion",
+          "settings": {
+            "title": "Überraschung für einen Lieblingsmenschen",
+            "copy": "Für Herzensmenschen, die etwas Einzigartiges verdienen - privat, kreativ und voller Gefühl.",
+            "mood": "geheimnisvoll, charmant, kreativ",
+            "prefill_value": "Überraschung",
+            "tone": "surprise",
+            "cta_label": "Entdecken",
+            "link": "#beatagain-order"
+          }
+        },
+        "occasion_6": {
+          "type": "occasion",
+          "settings": {
+            "title": "Erinnerung / Tribute",
+            "copy": "Würdige, ruhige Erlebniswelten für Erinnerung, Wertschätzung und bleibende Nähe.",
+            "mood": "ruhig, tief, respektvoll",
+            "prefill_value": "Erinnerung",
+            "tone": "tribute",
+            "cta_label": "Entdecken",
+            "link": "#beatagain-order"
+          }
+        }
+      },
+      "block_order": ["occasion_1", "occasion_2", "occasion_3", "occasion_4", "occasion_5", "occasion_6"],
+      "settings": {}
+    },
+    "features": {
+      "type": "beatagain-features",
+      "blocks": {
+        "feature_1": {
+          "type": "feature",
+          "settings": {
+            "kicker": "Die Ankerkarte",
+            "title": "Persönliche Bilderwelten, Botschaften und Musik verschmelzen zu einem privaten digitalen Raum mit echter emotionaler Dramaturgie.",
+            "copy": "BeatAgain inszeniert Inhalte nicht nebeneinander, sondern in einer fein geführten Erlebnisreise - weich, hochwertig und voller Nähe.",
+            "detail": "Bilder, Stimmen, Musik, Beiträge und kleine Überraschungen greifen elegant ineinander.",
+            "icon": "spark",
+            "layout": "hero"
+          }
+        },
+        "feature_2": {
+          "type": "feature",
+          "settings": {
+            "kicker": "Bilderwelten",
+            "title": "Persönliche Bilderwelten",
+            "copy": "Kuratiert wie ein privates Editorial statt wie ein Upload-Ordner.",
+            "icon": "gallery",
+            "layout": "regular"
+          }
+        },
+        "feature_3": {
+          "type": "feature",
+          "settings": {
+            "kicker": "Familienstimmen",
+            "title": "Botschaften von Familie und Freunden",
+            "copy": "Mehrere Menschen können gemeinsam Nähe, Humor und Erinnerung beitragen.",
+            "icon": "voice",
+            "layout": "regular"
+          }
+        },
+        "feature_4": {
+          "type": "feature",
+          "settings": {
+            "kicker": "Klang",
+            "title": "Sprach- und Audio-Grüße",
+            "copy": "Worte hören sich anders an, wenn sie von den richtigen Menschen gesprochen werden.",
+            "icon": "music",
+            "layout": "regular"
+          }
+        },
+        "feature_5": {
+          "type": "feature",
+          "settings": {
+            "kicker": "Zeitreise",
+            "title": "Erinnerungsreise und Timeline",
+            "copy": "Ein Moment entfaltet sich Schicht für Schicht statt in einem einzigen statischen Blick.",
+            "icon": "timeline",
+            "layout": "wide"
+          }
+        },
+        "feature_6": {
+          "type": "feature",
+          "settings": {
+            "kicker": "Exklusiv",
+            "title": "Geheimer Insider-Zugang",
+            "copy": "Nur Menschen mit echter Nähe kommen hinein - poetisch statt technisch gedacht.",
+            "icon": "locket",
+            "layout": "regular"
+          }
+        },
+        "feature_7": {
+          "type": "feature",
+          "settings": {
+            "kicker": "Schätze",
+            "title": "Rezepte, Briefe oder PDFs zum Öffnen",
+            "copy": "Kleine Dokumente werden zu Momenten, nicht zu Anhängen.",
+            "icon": "document",
+            "layout": "regular"
+          }
+        },
+        "feature_8": {
+          "type": "feature",
+          "settings": {
+            "kicker": "Spielerisch",
+            "title": "Memory-Spiel und kleine Überraschungen",
+            "copy": "Leichte Interaktionen schaffen Nähe, Charme und eine persönliche Handschrift.",
+            "icon": "memory",
+            "layout": "tall"
+          }
+        },
+        "feature_9": {
+          "type": "feature",
+          "settings": {
+            "kicker": "Finale",
+            "title": "Ein emotionales Ende, das nachklingt",
+            "copy": "Nicht abrupt, sondern mit einem bewussten letzten Moment, der bleibt.",
+            "icon": "gift",
+            "layout": "regular"
+          }
+        }
+      },
+      "block_order": ["feature_1", "feature_2", "feature_3", "feature_4", "feature_5", "feature_6", "feature_7", "feature_8", "feature_9"],
+      "settings": {}
+    },
+    "demos": {
+      "type": "beatagain-demos",
+      "blocks": {
+        "demo_1": {
+          "type": "demo",
+          "settings": {
+            "title": "Für Mama",
+            "occasion": "Geburtstag",
+            "teaser": "Geburtstag mit Botschaften, Musik und Familienbildern - weich inszeniert und voller Wärme.",
+            "style": "warm, golden, persönlich",
+            "cta_label": "Vorschau öffnen",
+            "link": "#beatagain-order",
+            "tone": "birthday"
+          }
+        },
+        "demo_2": {
+          "type": "demo",
+          "settings": {
+            "title": "Für uns",
+            "occasion": "Jubiläum",
+            "teaser": "Eine gemeinsame Erinnerungsreise, die aus Jahren wieder fühlbare Nähe macht.",
+            "style": "edel, ruhig, bedeutungsvoll",
+            "cta_label": "Vorschau öffnen",
+            "link": "#beatagain-order",
+            "tone": "jubilee"
+          }
+        },
+        "demo_3": {
+          "type": "demo",
+          "settings": {
+            "title": "Für unsere Familie",
+            "occasion": "Baby & Familie",
+            "teaser": "Stimmen, Bilder und liebevolle Details wachsen zu einem sanften digitalen Zuhause zusammen.",
+            "style": "weich, hell, liebevoll",
+            "cta_label": "Vorschau öffnen",
+            "link": "#beatagain-order",
+            "tone": "family"
+          }
+        },
+        "demo_4": {
+          "type": "demo",
+          "settings": {
+            "title": "In Erinnerung an...",
+            "occasion": "Tribute",
+            "teaser": "Eine stille, würdige Welt für Verbundenheit, Wertschätzung und bleibende Nähe.",
+            "style": "ruhig, respektvoll, lichtvoll",
+            "cta_label": "Vorschau öffnen",
+            "link": "#beatagain-order",
+            "tone": "tribute"
+          }
+        }
+      },
+      "block_order": ["demo_1", "demo_2", "demo_3", "demo_4"],
+      "settings": {}
+    },
+    "process": {
+      "type": "beatagain-process",
+      "blocks": {
+        "step_1": { "type": "step", "settings": { "title": "Moment wählen", "copy": "Du entscheidest, für welchen Anlass und welche Person die Welt entstehen soll." } },
+        "step_2": { "type": "step", "settings": { "title": "Wünsche eingeben oder einsprechen", "copy": "Ein kurzer Startbrief reicht aus, damit BeatAgain die Richtung spürt." } },
+        "step_3": { "type": "step", "settings": { "title": "Paket auswählen", "copy": "Du wählst die passende Tiefe - klar, ruhig und ohne Überforderung." } },
+        "step_4": { "type": "step", "settings": { "title": "BeatAgain gestaltet die Erlebniswelt", "copy": "Die Inhalte werden kuratiert, inszeniert und emotional geführt umgesetzt." } },
+        "step_5": { "type": "step", "settings": { "title": "Privaten Link teilen", "copy": "Die fertige Welt lässt sich exklusiv mit den richtigen Menschen teilen." } }
+      },
+      "block_order": ["step_1", "step_2", "step_3", "step_4", "step_5"],
+      "settings": {}
+    },
+    "insider": {
+      "type": "beatagain-insider",
+      "settings": {}
+    },
+    "packages": {
+      "type": "beatagain-packages",
+      "settings": {}
+    },
+    "stories": {
+      "type": "beatagain-stories",
+      "blocks": {
+        "story_1": { "type": "story", "settings": { "title": "Eine Tochter überrascht ihre Mutter mit einer Welt aus Bildern, Stimmen und Musik.", "copy": "Aus verstreuten Erinnerungen entsteht ein digitaler Ort, in dem Dankbarkeit, Wärme und Familie wieder gleichzeitig spürbar werden." } },
+        "story_2": { "type": "story", "settings": { "title": "Ein Paar feiert gemeinsame Jahre mit einer digitalen Erinnerungsreise.", "copy": "Die Erlebniswelt führt durch gemeinsame Kapitel, kleine Insider und den Ton ihrer Beziehung - ruhig, edel und sehr nah." } },
+        "story_3": { "type": "story", "settings": { "title": "Eine Familie sammelt Botschaften und kleine Schätze für einen Herzensmenschen.", "copy": "Jede Stimme ergänzt eine weitere Schicht, bis aus vielen Beiträgen ein einziges großes Gefühl entsteht." } },
+        "story_4": { "type": "story", "settings": { "title": "Ein würdevoller Ort der Erinnerung entsteht für alle, die verbunden bleiben wollen.", "copy": "Die Seite wird nicht laut und nicht technisch - sondern zu einem stillen, schönen Raum für Nähe, Respekt und Erinnerung." } }
+      },
+      "block_order": ["story_1", "story_2", "story_3", "story_4"],
+      "settings": {}
+    },
+    "faq": {
+      "type": "beatagain-faq",
+      "blocks": {
+        "faq_1": { "type": "faq", "settings": { "question": "Ist das privat?", "answer": "Ja. BeatAgain ist als private Erlebniswelt gedacht und kann zusätzlich mit Insider-Frage, Familienwort oder geheimem Code geschützt werden.", "open_default": true } },
+        "faq_2": { "type": "faq", "settings": { "question": "Funktioniert das auf dem Handy?", "answer": "Ja. Die Erlebniswelten werden mobile-first gedacht und ebenso auf Desktop hochwertig und ruhig umgesetzt.", "open_default": false } },
+        "faq_3": { "type": "faq", "settings": { "question": "Können mehrere Familienmitglieder mitwirken?", "answer": "Ja. Gerade Stimmen, Botschaften und Beiträge mehrerer Menschen machen viele BeatAgain Welten noch persönlicher und emotional reicher.", "open_default": false } },
+        "faq_4": { "type": "faq", "settings": { "question": "Kann Musik oder Sprache eingebaut werden?", "answer": "Ja. Musik, Sprachgrüße und Audioelemente gehören zu den stärksten Möglichkeiten, Nähe und Erinnerung wieder fühlbar zu machen.", "open_default": false } },
+        "faq_5": { "type": "faq", "settings": { "question": "Kann ich Stil und Stimmung vorgeben?", "answer": "Ja. Schon im Starter-Brief legst du die emotionale Richtung fest - etwa warm und liebevoll, elegant und ruhig oder modern und minimal.", "open_default": false } },
+        "faq_6": { "type": "faq", "settings": { "question": "Ist jede Erlebniswelt einzigartig?", "answer": "Ja. BeatAgain ist kein Standard-Template-Shop. Jede Welt wird an Anlass, Person, Inhalte und Stimmung angepasst gedacht.", "open_default": false } },
+        "faq_7": { "type": "faq", "settings": { "question": "Brauche ich technisches Wissen?", "answer": "Nein. Vor dem Kauf gibst du nur einen kurzen Startbrief ab. Die tieferen Inhalte sammeln wir danach in Ruhe und ohne technische Hürden.", "open_default": false } },
+        "faq_8": { "type": "faq", "settings": { "question": "Kann ich das als Überraschung verschenken?", "answer": "Ja. BeatAgain eignet sich ideal als private, emotionale Überraschung - von Geburtstagen bis zu stillen Erinnerungsmomenten.", "open_default": false } }
+      },
+      "block_order": ["faq_1", "faq_2", "faq_3", "faq_4", "faq_5", "faq_6", "faq_7", "faq_8"],
+      "settings": {}
+    },
+    "final_cta": {
+      "type": "beatagain-final-cta",
+      "settings": {
+        "primary_link": "#beatagain-order",
+        "secondary_link": "#preise"
+      }
+    }
+  },
+  "order": ["hero", "occasions", "features", "demos", "process", "insider", "packages", "stories", "faq", "final_cta"]
+}

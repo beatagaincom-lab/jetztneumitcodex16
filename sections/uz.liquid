@@ -1,0 +1,226 @@
+{% comment %}
+  Section: Song Ultra Nova
+  Vollständig editierbare Premium-Produktseite
+  Farben: Hellblau, Hellviolett, Hellrosa
+  Quadratisches Cover & 16:9 Abschlussbild
+  Psychologisch starkes, weiches Premium-Design
+{% endcomment %}
+
+<section class="sun"
+  style="
+    --sun-bg1: {{ section.settings.bg_from }};
+    --sun-bg2: {{ section.settings.bg_mid }};
+    --sun-bg3: {{ section.settings.bg_to }};
+    --sun-txt: {{ section.settings.text_color }};
+    --sun-muted: {{ section.settings.muted_color }};
+    --sun-accent: {{ section.settings.accent }};
+    --sun-card: {{ section.settings.card_bg }};
+  "
+  aria-label="{{ section.settings.title | escape }}"
+>
+  <div class="sun__wrap">
+    <!-- HEADER -->
+    <header class="sun__hero">
+      <span class="sun__eyebrow">{{ section.settings.eyebrow }}</span>
+      <h1 class="sun__title">{{ section.settings.title }}</h1>
+      <p class="sun__subtitle">{{ section.settings.subtitle }}</p>
+    </header>
+
+    <!-- BENEFITS -->
+    <h2 class="sun__h2">{{ section.settings.benefits_title }}</h2>
+    <div class="sun__grid sun__grid--benefits">
+      {% for block in section.blocks %}
+        {% if block.type == 'benefit' %}
+          <article class="sun-card">
+            {% if block.settings.icon_image != blank %}
+              <div class="sun-card__icon"><img src="{{ block.settings.icon_image | image_url: width: 64 }}" alt=""></div>
+            {% endif %}
+            <h3 class="sun-card__title">{{ block.settings.title }}</h3>
+            <p class="sun-card__text">{{ block.settings.text }}</p>
+          </article>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <!-- MAIN PANEL -->
+    <div class="sun__panel">
+      <!-- LEFT -->
+      <div class="sun__left">
+        <h3 class="sun__h3">{{ section.settings.media_heading }}</h3>
+        <figure class="sun-media sun-media--square">
+          <img src="{{ section.settings.media_image | image_url: width: 1600 }}" alt="">
+        </figure>
+
+        {% for block in section.blocks %}
+          {% if block.type == 'left_text' %}
+            <div class="sun-info">
+              <h4 class="sun-info__title">{{ block.settings.title }}</h4>
+              <div class="rte">{{ block.settings.text }}</div>
+            </div>
+          {% endif %}
+          {% if block.type == 'left_bullets' %}
+            <div class="sun-info">
+              <h4 class="sun-info__title">{{ block.settings.title }}</h4>
+              <ul class="sun-list sun-list--check">
+                {% for i in (1..8) %}
+                  {% assign key = 'b' | append: i %}
+                  {% if block.settings[key] != blank %}
+                    <li>{{ block.settings[key] }}</li>
+                  {% endif %}
+                {% endfor %}
+              </ul>
+              <div class="sun-info__footer">{{ block.settings.footer }}</div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <!-- RIGHT -->
+      <div class="sun__right">
+        <div class="sun-form">
+          <h3 class="sun__h3">{{ section.settings.form_title }}</h3>
+          {% form 'product', product, id: 'sun-product-form' %}
+            {% for block in section.blocks %}
+              {% if block.type == 'form_field' %}
+                <label class="sun-label" for="field-{{ block.id }}">{{ block.settings.label }}</label>
+                {% if block.settings.input_type == 'text' %}
+                  <input class="sun-input" type="text" name="properties[{{ block.settings.property_key }}]" placeholder="{{ block.settings.placeholder }}">
+                {% elsif block.settings.input_type == 'textarea' %}
+                  <textarea class="sun-input sun-textarea" name="properties[{{ block.settings.property_key }}]" placeholder="{{ block.settings.placeholder }}"></textarea>
+                {% elsif block.settings.input_type == 'url' %}
+                  <input class="sun-input" type="url" name="properties[{{ block.settings.property_key }}]" placeholder="{{ block.settings.placeholder }}">
+                {% elsif block.settings.input_type == 'date' %}
+                  <input class="sun-input" type="date" name="properties[{{ block.settings.property_key }}]">
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+            <div class="sun-inline">
+              <div class="sun-qty">
+                <label class="sun-label" for="quantity">{{ section.settings.label_qty }}</label>
+                <input class="sun-input" id="quantity" name="quantity" type="number" value="1" min="1">
+              </div>
+              <div class="sun-price">
+                <span class="sun-price__hint">{{ section.settings.price_prefix }}</span>
+                <span class="sun-price__now">{{ product.price | money }}</span>
+              </div>
+            </div>
+            <label class="sun-check"><input type="checkbox" required> {{ section.settings.consent_text }}</label>
+            <button class="sun-btn" type="submit">{{ section.settings.btn_text }}</button>
+          {% endform %}
+        </div>
+
+        <figure class="sun-thumb">
+          <img src="{{ section.settings.right_image | image_url: width: 1600 }}" alt="">
+        </figure>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .sun {
+      color: var(--sun-txt);
+      background: linear-gradient(180deg, var(--sun-bg1), var(--sun-bg2), var(--sun-bg3));
+      padding: 60px 0 100px;
+    }
+    .sun__wrap { width: min(1200px, 92%); margin: 0 auto; }
+    .sun__hero { text-align: center; }
+    .sun__title { font-size: clamp(36px, 5vw, 68px); font-weight: 900; margin: .25em 0; }
+    .sun__subtitle { font-size: 20px; opacity: .9; }
+    .sun__grid--benefits { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 20px 0; }
+    .sun-card { background: var(--sun-card); border-radius: 20px; padding: 20px; box-shadow: 0 18px 40px rgba(37,40,85,.08); }
+    .sun-card__title { font-weight: 800; margin-bottom: 6px; }
+    .sun__panel { display: grid; grid-template-columns: 1fr; gap: 24px; margin-top: 30px; }
+    @media (min-width: 980px){ .sun__panel { grid-template-columns: 1fr 1fr; } }
+    .sun-media--square { aspect-ratio: 1/1; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 20px rgba(0,0,0,.08); }
+    .sun-media img { width: 100%; height: 100%; object-fit: cover; }
+    .sun-info { background: #fff; border-radius: 20px; padding: 18px; margin-top: 18px; box-shadow: 0 10px 24px rgba(0,0,0,.06); }
+    .sun-info__title { font-weight: 900; margin-bottom: 10px; }
+    .sun-list--check li { list-style: none; margin: 6px 0; position: relative; padding-left: 22px; }
+    .sun-list--check li::before { content: "✔"; position: absolute; left: 0; color: var(--sun-accent); }
+    .sun-form { background: #fff; border-radius: 20px; padding: 22px; box-shadow: 0 20px 40px rgba(37,40,85,.08); }
+    .sun-label { font-weight: 700; margin: 8px 0; display: block; }
+    .sun-input { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #dcdcf0; }
+    .sun-btn { margin-top: 16px; width: 100%; padding: 16px; font-weight: 900; border: none; border-radius: 14px; background: linear-gradient(90deg, var(--sun-accent), var(--sun-bg3)); color: #fff; cursor: pointer; }
+    .sun-thumb { aspect-ratio: 16/9; border-radius: 20px; overflow: hidden; margin-top: 18px; box-shadow: 0 20px 40px rgba(0,0,0,.08); }
+  </style>
+</section>
+
+{% schema %}
+{
+  "name": "Song Ultra Nova",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "INDIVIDUELL WIE DU" },
+    { "type": "text", "id": "title", "label": "Titel", "default": "Dein persönlicher Song" },
+    { "type": "text", "id": "subtitle", "label": "Untertitel", "default": "Erst sehen, was du bekommst – dann personalisieren & in den Warenkorb." },
+    { "type": "text", "id": "benefits_title", "label": "Benefits-Überschrift", "default": "Was du bekommst" },
+    { "type": "text", "id": "media_heading", "label": "Überschrift links", "default": "Einblick & Details" },
+    { "type": "image_picker", "id": "media_image", "label": "Cover-Bild" },
+    { "type": "image_picker", "id": "right_image", "label": "Abschlussbild (16:9)" },
+    { "type": "text", "id": "form_title", "label": "Formular-Titel", "default": "Briefing & Bestellung" },
+    { "type": "text", "id": "label_qty", "label": "Label Menge", "default": "Menge" },
+    { "type": "text", "id": "price_prefix", "label": "Preis-Hinweis", "default": "ab" },
+    { "type": "richtext", "id": "consent_text", "label": "Datenschutz", "default": "<p>Ich stimme der Verarbeitung meiner Daten zu.</p>" },
+    { "type": "text", "id": "btn_text", "label": "Button", "default": "In den Warenkorb" },
+    { "type": "color", "id": "bg_from", "label": "Hellblau", "default": "#EAF4FF" },
+    { "type": "color", "id": "bg_mid", "label": "Hellviolett", "default": "#F1E8FF" },
+    { "type": "color", "id": "bg_to", "label": "Hellrosa", "default": "#FFE9F3" },
+    { "type": "color", "id": "accent", "label": "Akzentfarbe", "default": "#7B80FF" },
+    { "type": "color", "id": "card_bg", "label": "Kartenhintergrund", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Textfarbe", "default": "#0F1225" },
+    { "type": "color", "id": "muted_color", "label": "Sekundärtext", "default": "#6D7290" }
+  ],
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "Benefit",
+      "settings": [
+        { "type": "image_picker", "id": "icon_image", "label": "Icon" },
+        { "type": "text", "id": "title", "label": "Titel", "default": "Individuell komponiert" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Von Profi-Producer:innen nach deinem Briefing." }
+      ]
+    },
+    {
+      "type": "left_text",
+      "name": "Linke Textkarte",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Titel", "default": "Zwei Songs, perfekt abgestimmt." },
+        { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Erhalte zwei personalisierte Songs in Studioqualität – abgestimmt auf dich.</p>" }
+      ]
+    },
+    {
+      "type": "left_bullets",
+      "name": "Linke Bulletkarte",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Titel", "default": "Was du erhältst" },
+        { "type": "text", "id": "b1", "label": "Punkt 1", "default": "2 personalisierte Songs" },
+        { "type": "text", "id": "b2", "label": "Punkt 2", "default": "Lieferung in 1–2 Tagen" },
+        { "type": "text", "id": "b3", "label": "Punkt 3", "default": "10 CHF Gutschein bei Verzögerung" },
+        { "type": "text", "id": "b4", "label": "Punkt 4", "default": "Studioqualität in mp3/wav" },
+        { "type": "text", "id": "b5", "label": "Punkt 5", "default": "Vertraulich & sicher" },
+        { "type": "text", "id": "b6", "label": "Punkt 6", "default": "Perfekt als Geschenk" },
+        { "type": "text", "id": "b7", "label": "Punkt 7", "default": "Optionaler Zusatzpunkt" },
+        { "type": "text", "id": "b8", "label": "Punkt 8", "default": "Weitere Info" },
+        { "type": "text", "id": "footer", "label": "Footer", "default": "Auf Wunsch mit Widmung." }
+      ]
+    },
+    {
+      "type": "form_field",
+      "name": "Formularfeld",
+      "settings": [
+        { "type": "select", "id": "input_type", "label": "Typ", "default": "text", "options": [
+          { "value": "text", "label": "Text" },
+          { "value": "textarea", "label": "Textarea" },
+          { "value": "url", "label": "URL" },
+          { "value": "date", "label": "Datum" }
+        ]},
+        { "type": "text", "id": "label", "label": "Label", "default": "Feld" },
+        { "type": "text", "id": "property_key", "label": "Cart-Key", "default": "Feld" },
+        { "type": "text", "id": "placeholder", "label": "Platzhalter", "default": "Bitte eingeben" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Song Ultra Nova" }
+  ]
+}
+{% endschema %}

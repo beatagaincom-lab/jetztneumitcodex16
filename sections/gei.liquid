@@ -1,0 +1,200 @@
+{% comment %}
+  Ultimatives Audio 4-Up Showcase
+  Premium Design: Glow, Glas, Farbverläufe
+  Play-Button elegant & harmonisch positioniert
+{% endcomment %}
+<section id="audio-showcase-{{ section.id }}" class="asp"
+  style="--asp-bg: {{ section.settings.bg_color }}; --asp-ac1: {{ section.settings.accent_1 }}; --asp-ac2: {{ section.settings.accent_2 }}; --asp-ac3: {{ section.settings.accent_3 }};">
+  <div class="asp-inner">
+    <header class="asp-head">
+      {% if section.settings.kicker != blank %}<p class="asp-kicker">{{ section.settings.kicker }}</p>{% endif %}
+      <h2 class="asp-title">{{ section.settings.title }}</h2>
+      {% if section.settings.sub != blank %}<p class="asp-sub">{{ section.settings.sub }}</p>{% endif %}
+    </header>
+
+    <div class="asp-grid">
+      {% for block in section.blocks %}
+        <article class="asp-card" {{ block.shopify_attributes }}>
+          <div class="asp-coverwrap">
+            {% if block.settings.cover != blank %}
+              <img class="asp-cover" src="{{ block.settings.cover | image_url: width: 900 }}" alt="{{ block.settings.title | escape }}" loading="lazy">
+            {% endif %}
+            <button class="asp-play" data-player="player-{{ block.id }}" {% if block.settings.audio == blank %}disabled{% endif %}>
+              <span class="asp-icon asp-icon--play">▶</span>
+              <span class="asp-icon asp-icon--pause">⏸</span>
+            </button>
+            {% if block.settings.audio != blank %}
+              <audio id="player-{{ block.id }}" preload="metadata">
+                <source src="{{ block.settings.audio }}">
+              </audio>
+            {% endif %}
+          </div>
+
+          <div class="asp-copy">
+            <h3 class="asp-track-title">{{ block.settings.title }}</h3>
+            {% if block.settings.subtitle != blank %}<p class="asp-track-sub">{{ block.settings.subtitle }}</p>{% endif %}
+            {% if block.settings.description != blank %}<div class="asp-text">{{ block.settings.description }}</div>{% endif %}
+
+            {% if block.settings.show_testimonial %}
+              <div class="asp-testimonial">
+                <div class="asp-testimonial-head">
+                  {% if block.settings.avatar != blank %}
+                    <img class="asp-avatar" src="{{ block.settings.avatar | image_url: width: 100 }}" alt="{{ block.settings.author | escape }}">
+                  {% endif %}
+                  <div>
+                    <p class="asp-author">{{ block.settings.author }}</p>
+                    {% if block.settings.role != blank %}<p class="asp-role">{{ block.settings.role }}</p>{% endif %}
+                    {% if block.settings.rating > 0 %}
+                      <div class="asp-stars">
+                        {% for i in (1..5) %}
+                          <span class="asp-star{% if i <= block.settings.rating %} is-on{% endif %}">★</span>
+                        {% endfor %}
+                      </div>
+                    {% endif %}
+                  </div>
+                </div>
+                {% if block.settings.quote != blank %}
+                  <blockquote class="asp-quote">“{{ block.settings.quote }}”</blockquote>
+                {% endif %}
+              </div>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+
+  <style>
+    #audio-showcase-{{ section.id }} {
+      background: linear-gradient(135deg, #0b0b1a, #1a0b2d);
+      color: #fff;
+      padding: clamp(3rem, 6vw, 6rem) 0;
+    }
+    .asp-inner { width: min(1200px, 92vw); margin: 0 auto; }
+    .asp-head { text-align: center; margin-bottom: 2rem; }
+    .asp-title {
+      font-size: clamp(2rem, 5vw, 3rem);
+      background: linear-gradient(90deg, var(--asp-ac1), var(--asp-ac3));
+      -webkit-background-clip: text; color: transparent;
+    }
+    .asp-sub { color: #cfd2dc; margin-top: .5rem; }
+
+    /* Grid */
+    .asp-grid { display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
+    @media(min-width: 900px){ .asp-grid{ grid-template-columns: repeat(2, 1fr); } }
+    @media(min-width: 1280px){ .asp-grid{ grid-template-columns: repeat(4, 1fr); } }
+
+    /* Card */
+    .asp-card {
+      background: rgba(255,255,255,0.03);
+      border-radius: 1rem;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+      overflow: hidden;
+      padding: 1rem;
+      transition: transform .3s ease, box-shadow .3s ease;
+    }
+    .asp-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 25px 60px rgba(0,0,0,0.55);
+    }
+
+    /* Cover */
+    .asp-coverwrap { position: relative; border-radius: .8rem; overflow: hidden; }
+    .asp-cover { width: 100%; display: block; border-radius: .8rem; }
+
+    /* Play Button – elegant unten Mitte */
+    .asp-play {
+      position: absolute;
+      bottom: 15%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(30,30,60,0.6);
+      backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      color: #fff;
+      box-shadow: 0 0 20px var(--asp-ac1), 0 0 40px var(--asp-ac3);
+      transition: all .3s ease;
+    }
+    .asp-play:hover {
+      background: radial-gradient(circle at 30% 30%, var(--asp-ac3), var(--asp-ac1));
+      box-shadow: 0 0 30px var(--asp-ac2), 0 0 60px var(--asp-ac3);
+      transform: translateX(-50%) scale(1.05);
+    }
+    .asp-icon--pause { display: none; }
+    .is-playing .asp-icon--play { display: none; }
+    .is-playing .asp-icon--pause { display: inline; }
+
+    /* Text + Testimonials */
+    .asp-track-title { font-size: 1.1rem; font-weight: 600; }
+    .asp-track-sub { font-size: .9rem; color: #aaa; }
+    .asp-testimonial { margin-top: 1rem; font-size: .9rem; }
+    .asp-testimonial-head { display: flex; align-items: center; gap: .6rem; }
+    .asp-avatar { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--asp-ac2); }
+    .asp-author { font-weight: 600; }
+    .asp-role { font-size: .8rem; color: #aaa; }
+    .asp-stars { color: var(--asp-ac2); }
+    .asp-star.is-on { text-shadow: 0 0 6px var(--asp-ac3); }
+    .asp-quote { margin-top: .5rem; font-style: italic; }
+  </style>
+
+  <script>
+    (function(){
+      const root=document.getElementById('audio-showcase-{{ section.id }}');
+      if(!root) return;
+      const players=new Map();
+      function setPlaying(btn,on){ if(btn) btn.classList.toggle('is-playing',on); }
+      function attach(player){
+        const id=player.id; if(players.has(id)) return; players.set(id,player);
+        const btn=root.querySelector(`[data-player=\"${id}\"]`);
+        player.addEventListener('play',()=>{ players.forEach((p,pid)=>{if(pid!==id)p.pause();}); setPlaying(btn,true); });
+        player.addEventListener('pause',()=>setPlaying(btn,false));
+        player.addEventListener('ended',()=>{player.currentTime=0; player.pause();});
+        btn&&btn.addEventListener('click',()=>{ if(player.paused) player.play(); else player.pause(); });
+      }
+      root.querySelectorAll('audio').forEach(attach);
+    })();
+  </script>
+
+  {% schema %}
+  {
+    "name": "Audio 4-Up Showcase",
+    "max_blocks": 16,
+    "settings": [
+      { "type": "text", "id": "kicker", "label": "Kicker", "default": "Hör mal rein" },
+      { "type": "text", "id": "title", "label": "Überschrift", "default": "So klingt dein Song" },
+      { "type": "text", "id": "sub", "label": "Subheadline", "default": "Beispiele & Kundenstimmen" },
+      { "type": "color", "id": "accent_1", "label": "Akzent 1", "default": "#4f46e5" },
+      { "type": "color", "id": "accent_2", "label": "Akzent 2", "default": "#7c3aed" },
+      { "type": "color", "id": "accent_3", "label": "Akzent 3", "default": "#ec4899" },
+      { "type": "color", "id": "bg_color", "label": "Hintergrund", "default": "#0b0b1a" }
+    ],
+    "blocks": [
+      {
+        "type": "track",
+        "name": "Track",
+        "settings": [
+          { "type": "text", "id": "title", "label": "Track-Titel", "default": "Beispiel – Pop" },
+          { "type": "text", "id": "subtitle", "label": "Subtitel", "default": "Modern & emotional" },
+          { "type": "richtext", "id": "description", "label": "Beschreibung" },
+          { "type": "image_picker", "id": "cover", "label": "Cover / Bild" },
+          { "type": "url", "id": "audio", "label": "Audio-Quelle" },
+          { "type": "text", "id": "play_label", "label": "Play-Button Label", "default": "Abspielen / Pausieren" },
+          { "type": "checkbox", "id": "show_testimonial", "label": "Testimonial anzeigen", "default": true },
+          { "type": "image_picker", "id": "avatar", "label": "Avatar" },
+          { "type": "text", "id": "author", "label": "Name", "default": "Lena S." },
+          { "type": "text", "id": "role", "label": "Rolle", "default": "Geburtstag" },
+          { "type": "range", "id": "rating", "label": "Sterne", "min": 0, "max": 5, "step": 1, "default": 5 },
+          { "type": "textarea", "id": "quote", "label": "Zitat", "default": "Unglaublich emotional und schön!" }
+        ]
+      }
+    ],
+    "presets": [
+      { "name": "Audio 4-Up Showcase", "blocks": [ { "type": "track" }, { "type": "track" }, { "type": "track" }, { "type": "track" } ] }
+    ]
+  }
+  {% endschema %}
+</section>

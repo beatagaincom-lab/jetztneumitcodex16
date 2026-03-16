@@ -1,0 +1,324 @@
+﻿{%- liquid
+  assign essential_product = section.settings.essential_product
+  assign signature_product = section.settings.signature_product
+  assign legacy_product = section.settings.legacy_product
+
+  assign essential_variant_id = ''
+  assign signature_variant_id = ''
+  assign legacy_variant_id = ''
+
+  assign essential_price = 'Produkt im Theme Editor verknüpfen'
+  assign signature_price = 'Produkt im Theme Editor verknüpfen'
+  assign legacy_price = 'Produkt im Theme Editor verknüpfen'
+
+  if essential_product != blank
+    assign essential_variant_id = essential_product.selected_or_first_available_variant.id
+    assign essential_price = essential_product.selected_or_first_available_variant.price | money
+  endif
+
+  if signature_product != blank
+    assign signature_variant_id = signature_product.selected_or_first_available_variant.id
+    assign signature_price = signature_product.selected_or_first_available_variant.price | money
+  endif
+
+  if legacy_product != blank
+    assign legacy_variant_id = legacy_product.selected_or_first_available_variant.id
+    assign legacy_price = legacy_product.selected_or_first_available_variant.price | money
+  endif
+
+  assign default_package = 'signature'
+  assign default_variant_id = signature_variant_id
+
+  if default_variant_id == blank and essential_variant_id != blank
+    assign default_package = 'essential'
+    assign default_variant_id = essential_variant_id
+  endif
+
+  if default_variant_id == blank and legacy_variant_id != blank
+    assign default_package = 'legacy'
+    assign default_variant_id = legacy_variant_id
+  endif
+
+  assign order_ready = false
+  if default_variant_id != blank
+    assign order_ready = true
+  endif
+-%}
+<section class="ba-page ba-section" id="preise">
+  <div class="ba-shell">
+    <div class="ba-section__header" data-ba-reveal>
+      <p class="ba-eyebrow">{{ section.settings.eyebrow }}</p>
+      <h2 class="ba-heading">{{ section.settings.heading }}</h2>
+      <p class="ba-copy">{{ section.settings.subheading }}</p>
+    </div>
+
+    <div class="ba-package-grid">
+      <article class="ba-package {% if default_package == 'essential' %}is-selected{% endif %}" data-ba-package-card data-package-key="essential" data-package-variant="{{ essential_variant_id }}" data-ba-reveal>
+        <div class="ba-package__top">
+          <p class="ba-package__name">Essential</p>
+          <p class="ba-package__price">{{ essential_price }}</p>
+        </div>
+        <h3>Der edle Einstieg in eine persönliche digitale Erlebniswelt.</h3>
+        <ul class="ba-package__list">
+          <li>Ein kuratierter Moment mit klarer emotionaler Führung</li>
+          <li>Persönliche Bilder, Texte und eine definierte Musikstimmung</li>
+          <li>Privater Link für einen schönen, sofort verständlichen Einstieg</li>
+        </ul>
+        <button type="button" class="ba-package__button" {% if essential_variant_id == blank %}disabled{% endif %}>
+          Essential wählen
+        </button>
+      </article>
+
+      <article class="ba-package ba-package--featured {% if default_package == 'signature' %}is-selected{% endif %}" data-ba-package-card data-package-key="signature" data-package-variant="{{ signature_variant_id }}" data-ba-reveal data-ba-reveal-delay="80">
+        <div class="ba-package__top">
+          <p class="ba-package__name">Signature</p>
+          <span class="ba-badge ba-badge--featured">{{ section.settings.recommended_label }}</span>
+        </div>
+        <p class="ba-package__price ba-package__price--featured">{{ signature_price }}</p>
+        <h3>Mehr Tiefe, mehr Stimmung, mehr Nähe - die vollständigere Erlebniswelt.</h3>
+        <ul class="ba-package__list">
+          <li>Mehrschichtige Dramaturgie mit Stimmen, Botschaften und Musik</li>
+          <li>Beiträge mehrerer Menschen und stärkere visuelle Inszenierung</li>
+          <li>Die eleganteste Balance aus Emotionalität, Tiefe und Klarheit</li>
+        </ul>
+        <button type="button" class="ba-package__button" {% if signature_variant_id == blank %}disabled{% endif %}>
+          Signature wählen
+        </button>
+      </article>
+
+      <article class="ba-package {% if default_package == 'legacy' %}is-selected{% endif %}" data-ba-package-card data-package-key="legacy" data-package-variant="{{ legacy_variant_id }}" data-ba-reveal data-ba-reveal-delay="140">
+        <div class="ba-package__top">
+          <p class="ba-package__name">Legacy</p>
+          <p class="ba-package__price">{{ legacy_price }}</p>
+        </div>
+        <h3>Die reichste, bedeutungsvollste Version für Momente mit maximaler Tiefe und Wirkung.</h3>
+        <ul class="ba-package__list">
+          <li>Raum für Insider-Freischaltung, Dokumente und tiefe Erinnerungsbögen</li>
+          <li>Emotionales Finale mit maximaler atmosphärischer Dichte</li>
+          <li>Für Momente, die generationenübergreifend Bedeutung tragen dürfen</li>
+        </ul>
+        <button type="button" class="ba-package__button" {% if legacy_variant_id == blank %}disabled{% endif %}>
+          Legacy wählen
+        </button>
+      </article>
+    </div>
+
+    <div class="ba-order-shell ba-surface" id="beatagain-order" data-ba-order-shell>
+      <div class="ba-order-shell__intro" data-ba-reveal>
+        <p class="ba-eyebrow">Starter-Brief</p>
+        <h2 class="ba-heading">In 60 bis 90 Sekunden bereit für den Checkout</h2>
+        <p class="ba-copy">Vor dem Kauf nur das Nötigste. Alles Weitere sammeln wir danach in Ruhe.</p>
+      </div>
+
+      {% unless order_ready %}
+        <p class="ba-admin-note" data-ba-reveal>
+          Verknüpfe im Theme Editor mindestens ein Produkt mit den Paketen, damit der Checkout direkt funktioniert.
+        </p>
+      {% endunless %}
+
+      <div class="ba-order-layout">
+        <form class="ba-order-form" method="post" action="/cart/add" data-ba-checkout-form data-default-package="{{ default_package }}" data-default-variant="{{ default_variant_id }}" data-ready="{{ order_ready }}">
+          <input type="hidden" name="id" value="{{ default_variant_id }}" data-ba-variant-input>
+          <input type="hidden" name="quantity" value="1">
+          <input type="hidden" name="properties[_BeatAgain Quelle]" value="Landingpage BeatAgain">
+
+          <div class="ba-order-progress">
+            <div class="ba-order-progress__meta">
+              <strong data-ba-progress-label>Schritt 1 von 6</strong>
+              <span>Fertig in ca. 1 Minute</span>
+            </div>
+            <div class="ba-order-progress__track" aria-hidden="true">
+              <span data-ba-progress-fill></span>
+            </div>
+          </div>
+
+          <div class="ba-order-step is-active" data-ba-step="1" data-step-label="Welcher Moment?">
+            <div class="ba-order-step__header">
+              <span class="ba-step-kicker">Schritt 1</span>
+              <h3>Welcher Moment?</h3>
+              <p>Wähle den Anlass, damit Stimmung und Dramaturgie sofort passen.</p>
+            </div>
+            <div class="ba-choice-grid">
+              <label class="ba-choice">
+                <input type="radio" name="properties[Moment]" value="Geburtstag" required>
+                <span>Geburtstag</span>
+              </label>
+              <label class="ba-choice">
+                <input type="radio" name="properties[Moment]" value="Hochzeit" required>
+                <span>Hochzeit</span>
+              </label>
+              <label class="ba-choice">
+                <input type="radio" name="properties[Moment]" value="Jubiläum" required>
+                <span>Jubiläum</span>
+              </label>
+              <label class="ba-choice">
+                <input type="radio" name="properties[Moment]" value="Baby & Familie" required>
+                <span>Baby & Familie</span>
+              </label>
+              <label class="ba-choice">
+                <input type="radio" name="properties[Moment]" value="Überraschung" required>
+                <span>Überraschung</span>
+              </label>
+              <label class="ba-choice">
+                <input type="radio" name="properties[Moment]" value="Erinnerung" required>
+                <span>Erinnerung</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="ba-order-step" data-ba-step="2" data-step-label="Für wen ist die Erlebniswelt?">
+            <div class="ba-order-step__header">
+              <span class="ba-step-kicker">Schritt 2</span>
+              <h3>Für wen ist die Erlebniswelt?</h3>
+              <p>Ein Name reicht - optional mit Beziehung für noch feinere Tonalität.</p>
+            </div>
+            <div class="ba-field-grid ba-field-grid--two">
+              <label class="ba-field">
+                <span>Name der Person</span>
+                <input type="text" name="properties[Für wen]" placeholder="Zum Beispiel: Mama" required>
+              </label>
+              <label class="ba-field">
+                <span>Beziehung (optional)</span>
+                <input type="text" name="properties[Beziehung]" placeholder="Zum Beispiel: Tochter, Partner, Familie">
+              </label>
+            </div>
+          </div>
+
+          <div class="ba-order-step" data-ba-step="3" data-step-label="Welche Stimmung soll sie haben?">
+            <div class="ba-order-step__header">
+              <span class="ba-step-kicker">Schritt 3</span>
+              <h3>Welche Stimmung soll sie haben?</h3>
+              <p>Die Licht- und Emotionsrichtung legt den Charakter der Welt fest.</p>
+            </div>
+            <div class="ba-choice-grid">
+              <label class="ba-choice">
+                <input type="radio" name="properties[Stimmung]" value="warm & liebevoll" required>
+                <span>warm & liebevoll</span>
+              </label>
+              <label class="ba-choice">
+                <input type="radio" name="properties[Stimmung]" value="elegant & ruhig" required>
+                <span>elegant & ruhig</span>
+              </label>
+              <label class="ba-choice">
+                <input type="radio" name="properties[Stimmung]" value="festlich & strahlend" required>
+                <span>festlich & strahlend</span>
+              </label>
+              <label class="ba-choice">
+                <input type="radio" name="properties[Stimmung]" value="emotional & tief" required>
+                <span>emotional & tief</span>
+              </label>
+              <label class="ba-choice">
+                <input type="radio" name="properties[Stimmung]" value="modern & minimal" required>
+                <span>modern & minimal</span>
+              </label>
+              <label class="ba-choice">
+                <input type="radio" name="properties[Stimmung]" value="verspielt & herzlich" required>
+                <span>verspielt & herzlich</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="ba-order-step" data-ba-step="4" data-step-label="Welches Paket?">
+            <div class="ba-order-step__header">
+              <span class="ba-step-kicker">Schritt 4</span>
+              <h3>Welches Paket?</h3>
+              <p>Wähle die gewünschte Tiefe - die Karten oben und diese Auswahl bleiben synchron.</p>
+            </div>
+            <div class="ba-choice-grid ba-choice-grid--packages">
+              <label class="ba-choice ba-choice--package {% if default_package == 'essential' %}is-selected{% endif %}" data-ba-package-choice="essential">
+                <input type="radio" name="properties[Paket]" value="Essential" data-package-key="essential" {% if default_package == 'essential' %}checked{% endif %} {% if essential_variant_id == blank %}disabled{% endif %}>
+                <span>Essential</span>
+                <small>{{ essential_price }}</small>
+              </label>
+              <label class="ba-choice ba-choice--package {% if default_package == 'signature' %}is-selected{% endif %}" data-ba-package-choice="signature">
+                <input type="radio" name="properties[Paket]" value="Signature" data-package-key="signature" {% if default_package == 'signature' %}checked{% endif %} {% if signature_variant_id == blank %}disabled{% endif %}>
+                <span>Signature</span>
+                <small>{{ signature_price }}</small>
+              </label>
+              <label class="ba-choice ba-choice--package {% if default_package == 'legacy' %}is-selected{% endif %}" data-ba-package-choice="legacy">
+                <input type="radio" name="properties[Paket]" value="Legacy" data-package-key="legacy" {% if default_package == 'legacy' %}checked{% endif %} {% if legacy_variant_id == blank %}disabled{% endif %}>
+                <span>Legacy</span>
+                <small>{{ legacy_price }}</small>
+              </label>
+            </div>
+          </div>
+
+          <div class="ba-order-step" data-ba-step="5" data-step-label="Kurzer Wunsch">
+            <div class="ba-order-step__header">
+              <span class="ba-step-kicker">Schritt 5</span>
+              <h3>Kurzer Wunsch</h3>
+              <p>Ein Satz genügt, damit BeatAgain die emotionale Richtung fein spürt.</p>
+            </div>
+            <label class="ba-field ba-field--textarea">
+              <span>Dein Wunsch</span>
+              <textarea name="properties[Kurzer Wunsch]" rows="5" required placeholder="Sie soll sich geliebt, gesehen und überrascht fühlen."></textarea>
+            </label>
+          </div>
+
+          <div class="ba-order-step" data-ba-step="6" data-step-label="Weiter zum Checkout">
+            <div class="ba-order-step__header">
+              <span class="ba-step-kicker">Schritt 6</span>
+              <h3>Weiter zum Checkout</h3>
+              <p>Danach sichern wir den Kauf - die tieferen Inhalte sammeln wir entspannt im Anschluss.</p>
+            </div>
+            <div class="ba-confirmation-card">
+              <strong>Was erst nach dem Kauf folgt</strong>
+              <p>Bilder, Audios, Familienbeiträge, Insider-Frage, PDFs, Briefe, Rezepte und alle Detailwünsche.</p>
+            </div>
+          </div>
+
+          <div class="ba-order-actions">
+            <button type="button" class="ba-button ba-button--secondary" data-ba-prev disabled>
+              Zurück
+            </button>
+            <button type="button" class="ba-button" data-ba-next>
+              Weiter
+            </button>
+            <button type="submit" class="ba-button" data-ba-submit hidden {% unless order_ready %}disabled{% endunless %}>
+              {{ section.settings.checkout_label }}
+            </button>
+          </div>
+
+          <p class="ba-order-feedback" data-ba-feedback aria-live="polite"></p>
+        </form>
+
+        <aside class="ba-order-summary" data-ba-reveal>
+          <p class="ba-eyebrow">Deine Auswahl</p>
+          <h3>Der Startbrief bleibt bewusst leicht.</h3>
+          <ul class="ba-summary-list">
+            <li><span>Moment</span><strong data-ba-summary="Moment">Noch offen</strong></li>
+            <li><span>Für wen</span><strong data-ba-summary="Für wen">Noch offen</strong></li>
+            <li><span>Stimmung</span><strong data-ba-summary="Stimmung">Noch offen</strong></li>
+            <li><span>Paket</span><strong data-ba-summary="Paket">{{ default_package | capitalize }}</strong></li>
+            <li><span>Wunsch</span><strong data-ba-summary="Kurzer Wunsch">Ein Satz genügt</strong></li>
+          </ul>
+          <div class="ba-summary-note">
+            <strong>Nach dem Kauf</strong>
+            <p>Du gibst Bilder, Audios und feinere Wünsche erst dann ab, wenn der Auftrag bereits sicher steht.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "BeatAgain Pakete",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Pakete & Start" },
+    { "type": "text", "id": "heading", "label": "Überschrift", "default": "Wähle die Tiefe, die zum Moment passt" },
+    { "type": "textarea", "id": "subheading", "label": "Einleitung", "default": "Das mittlere Paket trägt den stärksten Sweet Spot aus Emotionalität, Tiefe und Klarheit. Der Starter-Brief darunter bringt den Kauf ohne Reibung in den Checkout." },
+    { "type": "text", "id": "recommended_label", "label": "Empfehlungslabel", "default": "Unsere Empfehlung" },
+    { "type": "text", "id": "checkout_label", "label": "Checkout Button", "default": "Weiter zum Checkout" },
+    { "type": "product", "id": "essential_product", "label": "Produkt für Essential" },
+    { "type": "product", "id": "signature_product", "label": "Produkt für Signature" },
+    { "type": "product", "id": "legacy_product", "label": "Produkt für Legacy" }
+  ],
+  "presets": [
+    {
+      "name": "BeatAgain Pakete"
+    }
+  ]
+}
+{% endschema %}

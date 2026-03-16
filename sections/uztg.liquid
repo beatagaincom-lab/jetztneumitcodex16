@@ -1,0 +1,377 @@
+{% comment %}
+  Section: Premium Song Section
+  - Weltklasse Premium UI in Hellblau/Hellviolett/Hellrosa
+  - Voll editierbar: Texte, Farben, Bilder, SVG-Icons, Layout-Optionen
+  - Produkt-Formular (form 'product') mit line item properties -> Add to Cart
+  Hinweise:
+  - Datei-Uploads: nativ nicht möglich. Nutze optional einen Cloud-/Referenz-Link
+    oder binde ein Upload-App-Widget über "extra_html" ein.
+{% endcomment %}
+
+<section class="pps"
+  style="
+    --pps-bg1: {{ section.settings.bg_from }};
+    --pps-bg2: {{ section.settings.bg_mid }};
+    --pps-bg3: {{ section.settings.bg_to }};
+    --pps-txt: {{ section.settings.text_color }};
+    --pps-muted: {{ section.settings.muted_color }};
+    --pps-accent: {{ section.settings.accent }};
+    --pps-card: {{ section.settings.card_bg }};
+  "
+>
+  <div class="pps__wrap">
+    <!-- Hero -->
+    <header class="pps__hero">
+      {% if section.settings.eyebrow != blank %}<span class="pps__eyebrow">{{ section.settings.eyebrow }}</span>{% endif %}
+      <h1 class="pps__title">{{ section.settings.title }}</h1>
+      {% if section.settings.subtitle != blank %}<p class="pps__subtitle">{{ section.settings.subtitle }}</p>{% endif %}
+    </header>
+
+    <!-- What you get -->
+    <div class="pps__benefits">
+      {% if section.settings.benefits_title != blank %}
+        <h2 class="pps__h2">{{ section.settings.benefits_title }}</h2>
+      {% endif %}
+      <div class="pps__grid">
+        {% for block in section.blocks %}
+          {% if block.type == 'benefit' %}
+            <article class="pps-card">
+              {% if block.settings.icon_source == 'image' and block.settings.icon_image != blank %}
+                <div class="pps-card__icon">
+                  <img src="{{ block.settings.icon_image | image_url: width: 88 }}" alt="{{ block.settings.title | escape }}" loading="lazy" width="44" height="44">
+                </div>
+              {% elsif block.settings.icon_source == 'svg' and block.settings.icon_svg != blank %}
+                <div class="pps-card__icon">{{ block.settings.icon_svg }}</div>
+              {% endif %}
+              <h3 class="pps-card__title">{{ block.settings.title }}</h3>
+              <p class="pps-card__text">{{ block.settings.text }}</p>
+            </article>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Media + Product Form -->
+    <div class="pps__panel">
+      <div class="pps__left">
+        {% if section.settings.media_heading != blank %}
+          <h3 class="pps__h3">{{ section.settings.media_heading }}</h3>
+        {% endif %}
+
+        <div class="pps-media">
+          {% if section.settings.media_mode == 'product' and product and product.featured_media %}
+            <img src="{{ product.featured_media | image_url: width: 1100 }}" alt="{{ product.title | escape }}" loading="lazy">
+          {% elsif section.settings.media_mode == 'custom' and section.settings.media_image != blank %}
+            <img src="{{ section.settings.media_image | image_url: width: 1100 }}" alt="{{ section.settings.media_alt | escape }}" loading="lazy">
+          {% endif %}
+        </div>
+
+        {% if section.settings.secondary_image != blank %}
+          <div class="pps-media pps-media--secondary">
+            <img src="{{ section.settings.secondary_image | image_url: width: 1100 }}" alt="{{ section.settings.secondary_alt | escape }}" loading="lazy">
+          </div>
+        {% endif %}
+
+        {% if section.settings.desc_source == 'product' and product and product.description != blank %}
+          <div class="pps-desc rte">{{ product.description }}</div>
+        {% elsif section.settings.desc_source == 'custom' and section.settings.custom_desc != blank %}
+          <div class="pps-desc rte">{{ section.settings.custom_desc }}</div>
+        {% endif %}
+      </div>
+
+      <div class="pps__right">
+        <div class="pps-form">
+          {% if section.settings.form_title != blank %}<h3 class="pps__h3">{{ section.settings.form_title }}</h3>{% endif %}
+
+          {% form 'product', product, id: 'pps-product-form', class: 'pps-form__el' %}
+            {% if form.errors %}
+              <div class="pps-alert pps-alert--error">
+                <ul>
+                  {% for field in form.errors %}
+                    <li>{{ form.errors.translated_fields[field] | capitalize }} – {{ form.errors.messages[field] }}</li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+
+            {%- comment -%} Variante {%- endcomment -%}
+            {% if product and product.has_only_default_variant == false %}
+              <label class="pps-label" for="pps-variant">{{ section.settings.label_variant }}</label>
+              <select id="pps-variant" class="pps-input" name="id">
+                {% for variant in product.variants %}
+                  {% if variant.available %}
+                    <option value="{{ variant.id }}">{{ variant.title }} — {{ variant.price | money }}</option>
+                  {% else %}
+                    <option value="{{ variant.id }}" disabled>{{ variant.title }} — {{ 'products.product.sold_out' | t }}</option>
+                  {% endif %}
+                {% endfor %}
+              </select>
+            {% elsif product %}
+              <input type="hidden" name="id" value="{{ product.variants.first.id }}">
+            {% endif %}
+
+            {%- comment -%} Briefing-Felder als line item properties {%- endcomment -%}
+            <label class="pps-label" for="pps-song-name">{{ section.settings.label_song_name }}</label>
+            <input class="pps-input" id="pps-song-name" type="text" name="properties[Songname]" placeholder="{{ section.settings.placeholder_song_name }}" {% if section.settings.song_required %}required{% endif %}>
+
+            <label class="pps-label" for="pps-song-link">{{ section.settings.label_song_link }}</label>
+            <input class="pps-input" id="pps-song-link" type="url" name="properties[Songlink]" placeholder="{{ section.settings.placeholder_song_link }}">
+
+            <label class="pps-label" for="pps-notes">{{ section.settings.label_wishes }}</label>
+            <textarea class="pps-input pps-textarea" id="pps-notes" name="properties[Wünsche & Ideen]" rows="5" placeholder="{{ section.settings.placeholder_wishes }}"></textarea>
+
+            <label class="pps-label" for="pps-ref">{{ section.settings.label_ref }}</label>
+            <input class="pps-input" id="pps-ref" type="url" name="properties[Referenz-Link]" placeholder="{{ section.settings.placeholder_ref }}">
+
+            {% if section.settings.show_deadline %}
+              <label class="pps-label" for="pps-deadline">{{ section.settings.label_deadline }}</label>
+              <input class="pps-input" id="pps-deadline" type="date" name="properties[Wunschtermin]">
+            {% endif %}
+
+            {% if section.settings.show_email %}
+              <label class="pps-label" for="pps-email">{{ section.settings.label_email }}</label>
+              <input class="pps-input" id="pps-email" type="email" name="properties[E-Mail]" placeholder="{{ section.settings.placeholder_email }}">
+            {% endif %}
+
+            {% if section.settings.extra_html != blank %}
+              <div class="pps-extra">{{ section.settings.extra_html }}</div>
+            {% endif %}
+
+            <div class="pps-inline">
+              {% if section.settings.show_qty %}
+                <div class="pps-qty">
+                  <label class="pps-label" for="quantity">{{ section.settings.label_qty }}</label>
+                  <input class="pps-input" id="quantity" name="quantity" type="number" value="1" min="1" inputmode="numeric">
+                </div>
+              {% endif %}
+              {% if product %}
+                <div class="pps-price">
+                  <span class="pps-price__now">{{ product.price | money }}</span>
+                  {% if product.compare_at_price > product.price %}
+                    <span class="pps-price__was">{{ product.compare_at_price | money }}</span>
+                  {% endif %}
+                </div>
+              {% endif %}
+            </div>
+
+            {% if section.settings.show_consent %}
+              <label class="pps-check">
+                <input type="checkbox" name="properties[Einwilligung]" required>
+                <span>{{ section.settings.consent_text }}</span>
+              </label>
+            {% endif %}
+
+            <button class="pps-btn" type="submit" name="add">
+              <span>{{ section.settings.btn_text }}</span>
+            </button>
+          {% endform %}
+
+          {% if section.settings.trust_badge != blank %}
+            <p class="pps-trust">{{ section.settings.trust_badge }}</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    /* Base / Background */
+    .pps{
+      color: var(--pps-txt);
+      background:
+        radial-gradient(900px 520px at 10% -10%, color-mix(in oklab, var(--pps-bg2) 35%, white) 0%, transparent 60%),
+        radial-gradient(900px 520px at 90% 0%, color-mix(in oklab, var(--pps-bg3) 35%, white) 0%, transparent 60%),
+        linear-gradient(180deg, var(--pps-bg1), var(--pps-bg2) 42%, var(--pps-bg3));
+      padding: clamp(28px, 4vw, 56px) 0 72px;
+    }
+    .pps__wrap{ width:min(1180px, 92%); margin:0 auto; }
+
+    /* Hero */
+    .pps__eyebrow{ display:block; text-align:center; font-weight:700; letter-spacing:.12em; text-transform:uppercase; opacity:.7; }
+    .pps__title{ text-align:center; font-weight:900; font-size:clamp(30px,5.2vw,64px); line-height:1.05; margin:.2em 0 .1em; }
+    .pps__subtitle{ text-align:center; font-size:clamp(16px,2.2vw,22px); opacity:.85; margin:0 0 1.2rem; }
+
+    /* Benefits */
+    .pps__benefits{ margin-top: 14px; }
+    .pps__h2{ text-align:center; font-size: clamp(22px, 3vw, 32px); margin: 0 0 16px; }
+    .pps__grid{
+      display:grid; gap:16px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+    .pps-card{
+      background: color-mix(in oklab, var(--pps-card) 96%, white 4%);
+      border: 1px solid color-mix(in oklab, var(--pps-accent) 14%, #e7e7e7);
+      border-radius: 20px; padding: 20px 18px;
+      box-shadow: 0 10px 26px rgba(23, 26, 50, .06);
+    }
+    .pps-card__icon{ width:44px; height:44px; display:grid; place-items:center; margin-bottom:10px; }
+    .pps-card__title{ margin:0 0 6px; font-weight:800; font-size:1.05rem; }
+    .pps-card__text{ margin:0; color: var(--pps-muted); }
+
+    /* Panel */
+    .pps__panel{ display:grid; gap:24px; margin-top:28px; grid-template-columns: 1fr; }
+    @media (min-width: 980px){ .pps__panel{ grid-template-columns: 1fr 1fr; } }
+
+    .pps__left .pps__h3{ margin: 0 0 10px; font-size: 1.1rem; font-weight:800; opacity:.9; }
+    .pps-media{
+      overflow:hidden; border-radius:24px;
+      border:1px solid color-mix(in oklab, var(--pps-accent) 12%, #e9e9f4);
+      background:white; box-shadow:0 12px 30px rgba(23,26,50,.06); margin-bottom:14px;
+    }
+    .pps-media img{ width:100%; height:auto; display:block; }
+    .pps-media--secondary{ opacity:.98; }
+
+    .pps-desc{
+      margin-top:8px; background:white; border-radius:18px; padding:16px 18px;
+      border:1px solid #edf0ff; box-shadow:0 10px 24px rgba(23,26,50,.05)
+    }
+
+    .pps__right .pps__h3{ margin:0 0 12px; font-weight:900; }
+
+    .pps-form{
+      background: white;
+      border:1px solid color-mix(in oklab, var(--pps-accent) 18%, #e6e6ef);
+      border-radius: 24px;
+      box-shadow: 0 12px 36px rgba(23,26,50,.08);
+      padding: clamp(18px, 3vw, 28px);
+    }
+    .pps-label{ display:block; font-weight:700; margin:16px 0 6px; }
+    .pps-input{
+      width:100%; border-radius:14px; padding:14px 15px;
+      border:1px solid color-mix(in oklab, var(--pps-accent) 22%, #cfd3f3);
+      background:#fff; outline:none; transition:border-color .2s, box-shadow .2s;
+    }
+    .pps-input:focus{ border-color: var(--pps-accent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--pps-accent) 25%, transparent); }
+    .pps-textarea{ min-height:140px; resize:vertical; }
+    .pps-inline{ display:flex; gap:14px; align-items:flex-end; margin-top:8px; }
+    .pps-qty{ flex:0 0 140px; }
+    .pps-price{ margin-left:auto; text-align:right; }
+    .pps-price__now{ font-weight:900; font-size: 1.2rem; }
+    .pps-price__was{ margin-left:8px; text-decoration:line-through; opacity:.6; }
+
+    .pps-check{ display:flex; gap:10px; align-items:flex-start; margin:14px 0 0; font-size:.95rem; }
+    .pps-check input{ margin-top:4px; }
+    .pps-alert{ padding:12px 14px; border-radius:12px; margin-bottom:12px; font-weight:600; }
+    .pps-alert--error{ background:#fff3f3; border:1px solid #ffd2d2; }
+
+    .pps-btn{
+      width:100%; margin-top:16px; border:0; cursor:pointer; font-weight:900;
+      padding:16px 18px; border-radius:16px; color:#fff;
+      background: linear-gradient(90deg, color-mix(in oklab, var(--pps-accent) 85%, #fff), var(--pps-bg3));
+      box-shadow: 0 12px 28px color-mix(in oklab, var(--pps-accent) 28%, transparent);
+      transition: transform .05s ease, filter .2s ease;
+    }
+    .pps-btn:hover{ filter: brightness(1.03); }
+    .pps-btn:active{ transform: translateY(1px); }
+
+    .pps-trust{
+      text-align:center; font-weight:900; margin-top:12px;
+      background: linear-gradient(90deg, color-mix(in oklab, var(--pps-accent) 40%, #6fb7ff), var(--pps-bg2));
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+
+    .rte p{ margin:0 0 .6em; }
+  </style>
+</section>
+
+{% schema %}
+{
+  "name": "Premium Song Section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Individuell wie du" },
+    { "type": "text", "id": "title", "label": "Titel", "default": "Dein persönlicher Song" },
+    { "type": "text", "id": "subtitle", "label": "Untertitel", "default": "Erst sehen, was du bekommst – dann personalisieren & in den Warenkorb." },
+
+    { "type": "text", "id": "benefits_title", "label": "Überschrift: Was du bekommst", "default": "Was du bekommst" },
+
+    { "type": "text", "id": "media_heading", "label": "Medien-Überschrift links", "default": "Einblick & Details" },
+
+    { "type": "select", "id": "media_mode", "label": "Hauptbild-Quelle", "default": "product", "options": [
+      { "value": "product", "label": "Produkt – Featured Media" },
+      { "value": "custom", "label": "Eigenes Bild" }
+    ]},
+    { "type": "image_picker", "id": "media_image", "label": "Eigenes Hauptbild (falls oben 'Eigenes Bild')" },
+    { "type": "text", "id": "media_alt", "label": "Alt-Text Hauptbild", "default": "Produktvorschau" },
+
+    { "type": "image_picker", "id": "secondary_image", "label": "Optionales zweites Bild" },
+    { "type": "text", "id": "secondary_alt", "label": "Alt-Text zweites Bild", "default": "Weitere Vorschau" },
+
+    { "type": "select", "id": "desc_source", "label": "Beschreibung-Quelle", "default": "product", "options": [
+      { "value": "product", "label": "Produktbeschreibung" },
+      { "value": "custom", "label": "Eigene Beschreibung (unten)" }
+    ]},
+    { "type": "richtext", "id": "custom_desc", "label": "Eigene Beschreibung", "default": "<p>Premium-Personalisierung auf Studio-Niveau in hellblau/hellviolett/hellrosa.</p>" },
+
+    { "type": "text", "id": "form_title", "label": "Formular-Überschrift", "default": "Briefing & Bestellung" },
+
+    { "type": "text", "id": "label_variant", "label": "Label: Variante", "default": "Wähle dein Paket" },
+
+    { "type": "text", "id": "label_song_name", "label": "Label: Songname", "default": "Songname / Wunsch-Titel" },
+    { "type": "text", "id": "placeholder_song_name", "label": "Platzhalter: Songname", "default": "z. B. \"Unser Hochzeitssong\"" },
+    { "type": "checkbox", "id": "song_required", "label": "Songname Pflichtfeld", "default": true },
+
+    { "type": "text", "id": "label_song_link", "label": "Label: Referenzsong-Link", "default": "Referenzsong (YouTube, Spotify, SoundCloud)" },
+    { "type": "text", "id": "placeholder_song_link", "label": "Platzhalter: Songlink", "default": "https://…" },
+
+    { "type": "text", "id": "label_wishes", "label": "Label: Wünsche/Ideen", "default": "Deine Wünsche & Ideen" },
+    { "type": "text", "id": "placeholder_wishes", "label": "Platzhalter: Wünsche", "default": "Stimmung, Anlass, Tempo, Instrumente, Textwünsche …" },
+
+    { "type": "text", "id": "label_ref", "label": "Label: Referenz-Link", "default": "Cloud-Link (Dropbox/Drive) für Aufnahmen/Texte" },
+    { "type": "text", "id": "placeholder_ref", "label": "Platzhalter: Referenz-Link", "default": "https://drive.google.com/…" },
+
+    { "type": "checkbox", "id": "show_deadline", "label": "Wunschtermin anzeigen", "default": true },
+    { "type": "text", "id": "label_deadline", "label": "Label: Wunschtermin", "default": "Wunschtermin" },
+
+    { "type": "checkbox", "id": "show_email", "label": "E-Mail-Feld anzeigen (als Property)", "default": false },
+    { "type": "text", "id": "label_email", "label": "Label: E-Mail", "default": "E-Mail für Rückfragen" },
+    { "type": "text", "id": "placeholder_email", "label": "Platzhalter: E-Mail", "default": "dein@email.de" },
+
+    { "type": "checkbox", "id": "show_qty", "label": "Mengenfeld anzeigen", "default": true },
+    { "type": "text", "id": "label_qty", "label": "Label: Menge", "default": "Menge" },
+
+    { "type": "checkbox", "id": "show_consent", "label": "DSGVO-Checkbox zeigen", "default": true },
+    { "type": "richtext", "id": "consent_text", "label": "DSGVO-Hinweis", "default": "<p>Ich stimme der Verarbeitung meiner Daten gemäß Datenschutzerklärung zu.</p>" },
+
+    { "type": "text", "id": "btn_text", "label": "Button-Text", "default": "In den Warenkorb" },
+    { "type": "text", "id": "trust_badge", "label": "Trust-Badge", "default": "100% Vertraulich · Premium-Produktion" },
+
+    { "type": "html", "id": "extra_html", "label": "Zusatz-HTML (z. B. Upload-App-Widget)", "default": "<!-- optional: Upload Widget hier -->" },
+
+    { "type": "color", "id": "bg_from", "label": "Hintergrund: Hellblau", "default": "#F2F7FF" },
+    { "type": "color", "id": "bg_mid", "label": "Hintergrund: Hellviolett", "default": "#F2EAFF" },
+    { "type": "color", "id": "bg_to", "label": "Hintergrund: Hellrosa", "default": "#FFEFF6" },
+    { "type": "color", "id": "accent", "label": "Akzent (Violett-Blau)", "default": "#6E7BFF" },
+    { "type": "color", "id": "card_bg", "label": "Kartenhintergrund", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Textfarbe", "default": "#141624" },
+    { "type": "color", "id": "muted_color", "label": "Sekundärtext", "default": "#6B6F85" }
+  ],
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "Benefit",
+      "settings": [
+        { "type": "select", "id": "icon_source", "label": "Icon-Quelle", "default": "svg", "options": [
+          { "value": "svg", "label": "SVG Code" },
+          { "value": "image", "label": "Bild (PNG/JPG/SVG)" }
+        ]},
+        { "type": "html", "id": "icon_svg", "label": "Icon (SVG)", "default": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M12 2v20M19 8l-7 6-7-6\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>" },
+        { "type": "image_picker", "id": "icon_image", "label": "Icon-Bild" },
+
+        { "type": "text", "id": "title", "label": "Titel", "default": "Individuell komponiert" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Studio-Qualität, maßgeschneidert – Hellblau/Hellviolett/Hellrosa Premium-Branding." }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Premium Song",
+      "blocks": [
+        { "type": "benefit", "settings": { "title": "Individuell komponiert", "text": "Von Profi-Producer:innen nach deinem Briefing.", "icon_source": "svg" } },
+        { "type": "benefit", "settings": { "title": "Studio-Mix & Master", "text": "Glasklarer Sound – bereit für Streaming & Events.", "icon_source": "svg" } },
+        { "type": "benefit", "settings": { "title": "100% Vertraulich", "text": "Diskret & sicher – deine Daten bleiben privat.", "icon_source": "svg" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,74 @@
+<section class="ba-vision--{{ section.id }}">
+  <style>
+    .ba-vision--{{ section.id }}{
+      max-width:1100px;margin:clamp(16px,3vw,40px) auto;
+      padding:clamp(20px,3vw,40px);border-radius:24px;
+      background:linear-gradient(135deg, rgba(255,110,199,.18), rgba(123,44,191,.22), rgba(0,180,216,.18));
+      color:#fff;box-shadow:0 14px 36px rgba(0,0,0,.18)
+    }
+    .ba-vision--{{ section.id }} .wrap{display:grid;gap:18px}
+    @media(min-width:900px){.ba-vision--{{ section.id }} .wrap{grid-template-columns:1fr 1fr}}
+    .ba-vision--{{ section.id }} h2{margin:0 0 .5rem;font-size:clamp(28px,4vw,44px);line-height:1.15}
+    .ba-vision--{{ section.id }} .sub{opacity:.95;margin:.2rem 0 .8rem;
+      background:linear-gradient(90deg,#ff6ec7,#7B2CBF,#00B4D8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .ba-vision--{{ section.id }} .rte{opacity:.95;font-size:clamp(15px,2.2vw,18px)}
+    .ba-vision--{{ section.id }} .media{border-radius:18px;overflow:hidden;background:rgba(255,255,255,.08)}
+    .ba-vision--{{ section.id }} img{width:100%;height:100%;object-fit:cover;display:block}
+    .ba-vision--{{ section.id }} .actions{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
+    .ba-vision--{{ section.id }} .btn{padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700;font-size:15px}
+    .ba-vision--{{ section.id }} .btn-primary{color:#fff;background:linear-gradient(135deg,#7B2CBF,#9D4EDD)}
+    .ba-vision--{{ section.id }} .btn-ghost{color:#fff;border:2px solid rgba(255,255,255,.7);background:transparent}
+    .ba-vision--{{ section.id }}.media-right .wrap{direction:rtl}
+    .ba-vision--{{ section.id }}.media-right .content{direction:ltr}
+  </style>
+
+  <div class="wrap">
+    {% if section.settings.image != blank %}
+      <div class="media">
+        <img src="{{ section.settings.image | img_url: '1080x' }}" alt="{{ section.settings.image.alt | escape }}">
+      </div>
+    {% endif %}
+
+    <div class="content">
+      {% if section.settings.eyebrow != blank %}<div class="eyebrow" style="letter-spacing:.12em;text-transform:uppercase;opacity:.85;font-size:.85rem">{{ section.settings.eyebrow }}</div>{% endif %}
+      <h2>{{ section.settings.heading }}</h2>
+      {% if section.settings.subheading != blank %}<div class="sub">{{ section.settings.subheading }}</div>{% endif %}
+      <div class="rte">{{ section.settings.richtext }}</div>
+
+      {% if section.settings.cta_label != blank and section.settings.cta_link != blank %}
+        <div class="actions">
+          <a class="btn btn-primary" href="{{ section.settings.cta_link }}">{{ section.settings.cta_label }}</a>
+          {% if section.settings.cta2_label != blank and section.settings.cta2_link != blank %}
+            <a class="btn btn-ghost" href="{{ section.settings.cta2_link }}">{{ section.settings.cta2_label }}</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if section.settings.media_position == 'right' %}<script>document.currentScript.parentElement.classList.add('media-right');</script>{% endif %}
+</section>
+
+{% schema %}
+{
+  "name": "Vision – Light",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow (optional)", "default": "Unsere Vision" },
+    { "type": "text", "id": "heading", "label": "Überschrift", "default": "Warum wir das machen" },
+    { "type": "text", "id": "subheading", "label": "Claim (optional)", "default": "Musik, die verbindet." },
+    { "type": "richtext", "id": "richtext", "label": "Text", "default": "<p>Musik kann uns in besondere Zeiten zurückversetzen. Wir gestalten Songs so, dass sie deine Geschichte tragen – persönlich, emotional, hochwertig.</p>" },
+    { "type": "image_picker", "id": "image", "label": "Bild (optional)" },
+    { "type": "url", "id": "cta_link", "label": "CTA Link (optional)" },
+    { "type": "text", "id": "cta_label", "label": "CTA Text (optional)", "default": "Jetzt personalisieren" },
+    { "type": "url", "id": "cta2_link", "label": "Zweiter Link (optional)" },
+    { "type": "text", "id": "cta2_label", "label": "Zweiter CTA Text (optional)", "default": "Mehr erfahren" },
+    { "type": "select", "id": "media_position", "label": "Bild-Position (Desktop)", "default": "left",
+      "options": [
+        { "value": "left",  "label": "Bild links" },
+        { "value": "right", "label": "Bild rechts" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Vision – Light" }]
+}
+{% endschema %}

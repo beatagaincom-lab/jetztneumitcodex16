@@ -1,0 +1,56 @@
+﻿<section class="ba-page ba-section" id="so-funktioniert-es">
+  <div class="ba-shell">
+    <div class="ba-section__header ba-section__header--center" data-ba-reveal>
+      <p class="ba-eyebrow">{{ section.settings.eyebrow }}</p>
+      <h2 class="ba-heading">{{ section.settings.heading }}</h2>
+      <p class="ba-copy">{{ section.settings.subheading }}</p>
+    </div>
+
+    <div class="ba-process-grid">
+      {% for block in section.blocks %}
+        <article class="ba-step-card" {{ block.shopify_attributes }} data-ba-reveal>
+          <span class="ba-step-card__number">{{ forloop.index }}</span>
+          <h3>{{ block.settings.title }}</h3>
+          <p>{{ block.settings.copy }}</p>
+        </article>
+      {% endfor %}
+    </div>
+
+    <div class="ba-inline-note" data-ba-reveal>
+      Bilder, Audios, Beiträge und feinere Details sammeln wir erst nach dem Kauf - damit der Start leicht bleibt.
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "BeatAgain Prozess",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Ablauf" },
+    { "type": "text", "id": "heading", "label": "Überschrift", "default": "So funktioniert's" },
+    { "type": "textarea", "id": "subheading", "label": "Einleitung", "default": "Maximal klar, beruhigend und leicht - damit sich der erste Schritt sofort machbar anfühlt." }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Schritt",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Titel" },
+        { "type": "text", "id": "copy", "label": "Kurztext" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "BeatAgain Prozess",
+      "blocks": [
+        { "type": "step", "settings": { "title": "Moment wählen", "copy": "Du entscheidest, für welchen Anlass und welche Person die Welt entstehen soll." } },
+        { "type": "step", "settings": { "title": "Wünsche eingeben oder einsprechen", "copy": "Ein kurzer Startbrief reicht aus, damit BeatAgain die Richtung spürt." } },
+        { "type": "step", "settings": { "title": "Paket auswählen", "copy": "Du wählst die passende Tiefe - klar, ruhig und ohne Überforderung." } },
+        { "type": "step", "settings": { "title": "BeatAgain gestaltet die Erlebniswelt", "copy": "Die Inhalte werden kuratiert, inszeniert und emotional geführt umgesetzt." } },
+        { "type": "step", "settings": { "title": "Privaten Link teilen", "copy": "Die fertige Welt lässt sich exklusiv mit den richtigen Menschen teilen." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

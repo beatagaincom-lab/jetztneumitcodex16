@@ -1,0 +1,370 @@
+{% comment %}
+  Section: bernard_duo – Auto-Produkt mit Duo-Modus
+  - Single-Modus (Standard) oder Duo-Modus mit zwei Song-Gruppen (A & B)
+  - Duo-Erkennung: Titel-Fragmente, Produkt-Tag, oder manuell erzwingen
+  - Auto-Übernahme: Cover (featured_media), 2. Bild, Produktbeschreibung
+  - Shopify-konform (form 'product', line item properties)
+{% endcomment %}
+
+<section class="bernard-duo"
+  style="
+    --bd-bg1: {{ section.settings.bg_from }};
+    --bd-bg2: {{ section.settings.bg_mid }};
+    --bd-bg3: {{ section.settings.bg_to }};
+    --bd-text: {{ section.settings.text_color }};
+    --bd-muted: {{ section.settings.muted_color }};
+    --bd-accent: {{ section.settings.accent }};
+    --bd-card: {{ section.settings.card_bg }};
+    --bd-radius: 20px;
+    --bd-outline: color-mix(in oklab, var(--bd-accent) 12%, #e9e9f6);
+    --bd-shadow: 0 16px 40px rgba(37,40,85,.08);
+  "
+>
+  {%- comment -%} Titel-Logik {%- endcomment -%}
+  {% assign heading = section.settings.title %}
+  {% if section.settings.use_product_title and product %}
+    {% assign heading = product.title %}
+  {% endif %}
+
+  {%- comment -%} Duo-Erkennung {%- endcomment -%}
+  {% assign duo_active = false %}
+  {% if section.settings.duo_mode == 'always_on' %}
+    {% assign duo_active = true %}
+  {% elsif section.settings.duo_mode == 'always_off' %}
+    {% assign duo_active = false %}
+  {% else %}
+    {% if product %}
+      {% assign duo_fragments = section.settings.duo_fragments | default: 'Express - Zwei Lieder,Duo /- Personalized' | split: ',' %}
+      {% for frag in duo_fragments %}
+        {% assign f = frag | strip %}
+        {% if f != blank and product.title contains f %}
+          {% assign duo_active = true %}
+        {% endif %}
+      {% endfor %}
+      {% if product.tags contains section.settings.duo_tag %}
+        {% assign duo_active = true %}
+      {% endif %}
+    {% endif %}
+  {% endif %}
+
+  {%- comment -%} Bild-Fallbacks {%- endcomment -%}
+  {% assign cover_image = section.settings.media_image %}
+  {% if cover_image == blank and product and product.featured_media %}
+    {% assign cover_image = product.featured_media %}
+  {% endif %}
+  {% assign rect_image = section.settings.secondary_image %}
+  {% if rect_image == blank and product and product.media.size > 1 %}
+    {% assign rect_image = product.media[1] %}
+  {% endif %}
+
+  <div class="bd__wrap">
+    <!-- HERO -->
+    <header class="bd__hero">
+      {% if section.settings.eyebrow != blank %}<span class="bd__eyebrow">{{ section.settings.eyebrow }}</span>{% endif %}
+      <h1 class="bd__title">{{ heading }}</h1>
+      {% if section.settings.subtitle != blank %}<p class="bd__subtitle">{{ section.settings.subtitle }}</p>{% endif %}
+      {% if duo_active %}
+        <div class="bd-badge">{{ section.settings.duo_badge }}</div>
+      {% endif %}
+    </header>
+
+    <!-- PANEL -->
+    <div class="bd__panel">
+      <!-- LINKS: Medien + Beschreibung -->
+      <div class="bd__left">
+        {% if cover_image %}
+          <figure class="bd-media bd-media--square bd-card">
+            <img src="{{ cover_image | image_url: width: 1600 }}" alt="{{ section.settings.media_alt | default: heading | escape }}" loading="lazy">
+          </figure>
+        {% endif %}
+
+        {% if rect_image %}
+          <figure class="bd-media bd-media--rect bd-card">
+            <img src="{{ rect_image | image_url: width: 1600 }}" alt="{{ section.settings.secondary_alt | default: heading | escape }}" loading="lazy">
+          </figure>
+        {% endif %}
+
+        {% if section.settings.use_product_description and product and product.description != blank %}
+          <div class="bd-desc bd-card">
+            {% if section.settings.left_desc_title != blank %}<h3 class="bd-desc__title">{{ section.settings.left_desc_title }}</h3>{% endif %}
+            <div class="bd-desc__body rte">{{ product.description }}</div>
+          </div>
+        {% elsif section.settings.left_desc_title != blank or section.settings.left_desc != blank %}
+          <div class="bd-desc bd-card">
+            {% if section.settings.left_desc_title != blank %}<h3 class="bd-desc__title">{{ section.settings.left_desc_title }}</h3>{% endif %}
+            {% if section.settings.left_desc != blank %}<div class="bd-desc__body rte">{{ section.settings.left_desc }}</div>{% endif %}
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- RECHTS: Formular -->
+      <div class="bd__right">
+        <div class="bd-form bd-card">
+          <h3 class="bd__h3">{{ section.settings.form_title }}</h3>
+
+          {% form 'product', product, id: 'bd-product-form' %}
+            {% if form.errors %}
+              <div class="bd-alert bd-alert--error">
+                <ul>
+                  {% for field in form.errors %}
+                    <li>{{ form.errors.translated_fields[field] | capitalize }} – {{ form.errors.messages[field] }}</li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+
+            {% if product and product.has_only_default_variant == false %}
+              <label class="bd-label" for="bd-variant">{{ section.settings.label_variant }}</label>
+              <select id="bd-variant" class="bd-input" name="id">
+                {% for variant in product.variants %}
+                  {% if variant.available %}
+                    <option value="{{ variant.id }}">{{ variant.title }} — {{ variant.price | money }}</option>
+                  {% else %}
+                    <option value="{{ variant.id }}" disabled>{{ variant.title }} — {{ 'products.product.sold_out' | t }}</option>
+                  {% endif %}
+                {% endfor %}
+              </select>
+            {% elsif product %}
+              <input type="hidden" name="id" value="{{ product.variants.first.id }}">
+            {% endif %}
+
+            {%- comment -%} SINGLE-GRUPPE (wenn kein Duo) {%- endcomment -%}
+            {% unless duo_active %}
+              <div class="bd-group">
+                <h4 class="bd-group__title">{{ section.settings.single_group_title }}</h4>
+
+                <label class="bd-label" for="bd-song-name">{{ section.settings.label_song_name }}</label>
+                <input id="bd-song-name" class="bd-input" type="text" name="properties[Songname]" placeholder="{{ section.settings.placeholder_song_name }}"{% if section.settings.song_required %} required{% endif %}>
+
+                <label class="bd-label" for="bd-song-link">{{ section.settings.label_song_link }}</label>
+                <input id="bd-song-link" class="bd-input" type="url" name="properties[Songlink]" placeholder="{{ section.settings.placeholder_song_link }}">
+
+                <label class="bd-label" for="bd-wishes">{{ section.settings.label_wishes }}</label>
+                <textarea id="bd-wishes" class="bd-input bd-textarea" name="properties[Wünsche]" rows="5" placeholder="{{ section.settings.placeholder_wishes }}"></textarea>
+
+                <label class="bd-label" for="bd-ref">{{ section.settings.label_ref }}</label>
+                <input id="bd-ref" class="bd-input" type="url" name="properties[Referenz-Link]" placeholder="{{ section.settings.placeholder_ref }}">
+              </div>
+            {% endunless %}
+
+            {%- comment -%} DUO-GRUPPEN (A & B) {%- endcomment -%}
+            {% if duo_active %}
+              <div class="bd-duo">
+                <!-- Gruppe A -->
+                <div class="bd-group">
+                  <h4 class="bd-group__title">{{ section.settings.group_a_title }}</h4>
+
+                  <label class="bd-label" for="bd-a-name">{{ section.settings.label_song_name_a }}</label>
+                  <input id="bd-a-name" class="bd-input" type="text" name="properties[Song A - Name]" placeholder="{{ section.settings.placeholder_song_name_a }}"{% if section.settings.song_required %} required{% endif %}>
+
+                  <label class="bd-label" for="bd-a-link">{{ section.settings.label_song_link_a }}</label>
+                  <input id="bd-a-link" class="bd-input" type="url" name="properties[Song A - Link]" placeholder="{{ section.settings.placeholder_song_link_a }}">
+
+                  <label class="bd-label" for="bd-a-wishes">{{ section.settings.label_wishes_a }}</label>
+                  <textarea id="bd-a-wishes" class="bd-input bd-textarea" name="properties[Song A - Wünsche]" rows="5" placeholder="{{ section.settings.placeholder_wishes_a }}"></textarea>
+
+                  <label class="bd-label" for="bd-a-ref">{{ section.settings.label_ref_a }}</label>
+                  <input id="bd-a-ref" class="bd-input" type="url" name="properties[Song A - Referenz-Link]" placeholder="{{ section.settings.placeholder_ref_a }}">
+                </div>
+
+                <!-- Gruppe B -->
+                <div class="bd-group">
+                  <h4 class="bd-group__title">{{ section.settings.group_b_title }}</h4>
+
+                  <label class="bd-label" for="bd-b-name">{{ section.settings.label_song_name_b }}</label>
+                  <input id="bd-b-name" class="bd-input" type="text" name="properties[Song B - Name]" placeholder="{{ section.settings.placeholder_song_name_b }}"{% if section.settings.song_required %} required{% endif %}>
+
+                  <label class="bd-label" for="bd-b-link">{{ section.settings.label_song_link_b }}</label>
+                  <input id="bd-b-link" class="bd-input" type="url" name="properties[Song B - Link]" placeholder="{{ section.settings.placeholder_song_link_b }}">
+
+                  <label class="bd-label" for="bd-b-wishes">{{ section.settings.label_wishes_b }}</label>
+                  <textarea id="bd-b-wishes" class="bd-input bd-textarea" name="properties[Song B - Wünsche]" rows="5" placeholder="{{ section.settings.placeholder_wishes_b }}"></textarea>
+
+                  <label class="bd-label" for="bd-b-ref">{{ section.settings.label_ref_b }}</label>
+                  <input id="bd-b-ref" class="bd-input" type="url" name="properties[Song B - Referenz-Link]" placeholder="{{ section.settings.placeholder_ref_b }}">
+                </div>
+              </div>
+            {% endif %}
+
+            {% if section.settings.show_qty %}
+              <div class="bd-inline">
+                <div class="bd-qty">
+                  <label class="bd-label" for="quantity">{{ section.settings.label_qty }}</label>
+                  <input class="bd-input" id="quantity" name="quantity" type="number" value="1" min="1" inputmode="numeric">
+                </div>
+                {% if product %}
+                  <div class="bd-price">
+                    <span class="bd-price__now">{{ product.price | money }}</span>
+                    {% if product.compare_at_price > product.price %}
+                      <span class="bd-price__was">{{ product.compare_at_price | money }}</span>
+                    {% endif %}
+                  </div>
+                {% endif %}
+              </div>
+            {% endif %}
+
+            {% if section.settings.show_consent %}
+              <label class="bd-check">
+                <input type="checkbox" name="properties[Einwilligung]" required>
+                <span>{{ section.settings.consent_text }}</span>
+              </label>
+            {% endif %}
+
+            <button class="bd-btn" type="submit" name="add"><span>{{ section.settings.btn_text }}</span></button>
+            {% if section.settings.trust_badge != blank %}<p class="bd-trust">{{ section.settings.trust_badge }}</p>{% endif %}
+          {% endform %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .bernard-duo{
+      color:var(--bd-text);
+      background:
+        radial-gradient(900px 520px at 12% -10%, color-mix(in oklab, var(--bd-bg2) 34%, #fff) 0%, transparent 62%),
+        radial-gradient(900px 520px at 88% 0%,  color-mix(in oklab, var(--bd-bg3) 34%, #fff) 0%, transparent 62%),
+        linear-gradient(180deg, var(--bd-bg1), var(--bd-bg2) 44%, var(--bd-bg3));
+      padding: clamp(48px, 6vw, 92px) 0;
+    }
+    .bd__wrap{ width:min(1160px, 92%); margin:0 auto; }
+    .bd__hero{ text-align:center; margin-bottom: 10px; }
+    .bd__eyebrow{ display:inline-block; font-weight:800; letter-spacing:.12em; text-transform:uppercase; opacity:.72; margin-bottom:6px; }
+    .bd__title{ font-weight:900; font-size:clamp(36px, 5.8vw, 68px); line-height:1.04; letter-spacing:-.02em; margin:0 0 6px; }
+    .bd__subtitle{ font-size:clamp(16px, 2.2vw, 20px); opacity:.86; margin:0; }
+    .bd-badge{ display:inline-block; margin-top:10px; padding:6px 10px; border-radius:999px; font-weight:800; font-size:.9rem; color:#fff; background: linear-gradient(90deg, color-mix(in oklab, var(--bd-accent) 90%, #aab8ff), var(--bd-bg3)); }
+
+    .bd-card{ background:#fff; border:1px solid var(--bd-outline); border-radius:var(--bd-radius); box-shadow: var(--bd-shadow); padding: clamp(18px, 3vw, 26px); }
+    .bd__panel{ display:grid; gap:22px; margin-top:18px; grid-template-columns: 1fr; }
+    @media (min-width: 980px){ .bd__panel{ grid-template-columns: 1.05fr .95fr; gap:24px; } }
+
+    .bd-media{ overflow:hidden; }
+    .bd-media--square{ aspect-ratio:1 / 1; }
+    .bd-media--rect{ aspect-ratio:16 / 9; }
+    .bd-media img{ width:100%; height:100%; object-fit:cover; display:block; border-radius:12px; }
+
+    .bd-desc__title{ margin:0 0 8px; font-weight:900; font-size:1.12rem; }
+    .rte p{ margin:0 0 .6em; }
+
+    .bd__right{ display:flex; flex-direction:column; gap:14px; }
+    .bd__h3{ margin:0 0 8px; font-weight:900; }
+
+    .bd-label{ display:block; font-weight:800; margin:10px 0 6px; }
+    .bd-input{
+      width:100%; border-radius:12px; padding:13px 14px; background:#fff;
+      border:1px solid color-mix(in oklab, var(--bd-accent) 18%, #cfd3f3);
+      outline:none; transition: border-color .2s, box-shadow .2s, background-color .2s;
+    }
+    .bd-input:focus{ border-color: color-mix(in oklab, var(--bd-accent) 78%, #8fb6ff); box-shadow: 0 0 0 4px color-mix(in oklab, var(--bd-accent) 22%, transparent); background:#fff; }
+    .bd-textarea{ min-height:140px; resize:vertical; }
+
+    .bd-group{ background:#fff; border:1px dashed color-mix(in oklab, var(--bd-accent) 18%, #e7e7f5); border-radius:14px; padding:14px; margin-top:10px; }
+    .bd-group__title{ margin:0 0 6px; font-weight:900; font-size:1.02rem; letter-spacing:-.01em; }
+
+    .bd-duo{ display:grid; gap:12px; grid-template-columns:1fr; }
+    @media (min-width: 820px){ .bd-duo{ grid-template-columns:1fr 1fr; } }
+
+    .bd-inline{ display:flex; gap:14px; align-items:flex-end; margin-top:8px; }
+    .bd-qty{ flex:0 0 140px; }
+    .bd-price{ margin-left:auto; text-align:right; }
+    .bd-price__now{ font-weight:900; font-size: 1.15rem; }
+    .bd-price__was{ margin-left:8px; text-decoration:line-through; opacity:.6; }
+
+    .bd-check{ display:flex; gap:10px; align-items:flex-start; margin-top:10px; }
+    .bd-btn{
+      width:100%; margin-top:14px; border:0; cursor:pointer; font-weight:900;
+      padding:15px 18px; border-radius:16px; color:#fff;
+      background: linear-gradient(92deg, color-mix(in oklab, var(--bd-accent) 92%, #6a7bff), var(--bd-bg3));
+      box-shadow: 0 18px 40px color-mix(in oklab, var(--bd-accent) 24%, transparent);
+      transition: transform .06s ease, box-shadow .2s ease, filter .2s ease;
+    }
+    .bd-btn:hover{ filter:brightness(1.03); box-shadow: 0 22px 46px color-mix(in oklab, var(--bd-accent) 28%, transparent); }
+    .bd-btn:active{ transform: translateY(1px); }
+    .bd-trust{ text-align:center; font-weight:800; margin-top:10px; background: linear-gradient(90deg, color-mix(in oklab, var(--bd-accent) 40%, #6fb7ff), var(--bd-bg2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+    .bd-alert{ padding:12px 14px; border-radius:12px; margin-bottom:12px; font-weight:600; }
+    .bd-alert--error{ background:#fff3f3; border:1px solid #ffd2d2; }
+  </style>
+</section>
+
+{% schema %}
+{
+  "name": "bernard_duo",
+  "settings": [
+    { "type": "checkbox", "id": "use_product_title", "label": "Produkttitel automatisch verwenden", "default": true },
+    { "type": "text", "id": "title", "label": "Titel (Fallback)", "default": "Dein Song" },
+    { "type": "text", "id": "subtitle", "label": "Untertitel", "default": "Personalisiere jetzt – und in den Warenkorb." },
+
+    { "type": "select", "id": "duo_mode", "label": "Duo-Modus", "default": "auto", "options": [
+      { "value": "auto", "label": "Automatisch (Titel/Tag prüfen)" },
+      { "value": "always_on", "label": "Immer an (Duo)" },
+      { "value": "always_off", "label": "Immer aus (Single)" }
+    ]},
+    { "type": "text", "id": "duo_fragments", "label": "Titel-Fragmente (Komma-getrennt)", "default": "Express - Zwei Lieder,Duo /- Personalized" },
+    { "type": "text", "id": "duo_tag", "label": "Produkt-Tag für Duo", "default": "duo" },
+    { "type": "text", "id": "duo_badge", "label": "Duo-Badge-Text", "default": "Duo: 2 Songs" },
+
+    { "type": "image_picker", "id": "media_image", "label": "Quadratisches Hauptbild (Fallback: Produktbild)" },
+    { "type": "text", "id": "media_alt", "label": "Alt-Text Hauptbild", "default": "Produktbild" },
+    { "type": "image_picker", "id": "secondary_image", "label": "Unteres 16:9-Bild (Fallback: 2. Medienbild)" },
+    { "type": "text", "id": "secondary_alt", "label": "Alt-Text unteres Bild", "default": "Weitere Ansicht" },
+
+    { "type": "checkbox", "id": "use_product_description", "label": "Produktbeschreibung verwenden", "default": true },
+    { "type": "text", "id": "left_desc_title", "label": "Eigene Beschreibung — Titel", "default": "Was du bekommst" },
+    { "type": "richtext", "id": "left_desc", "label": "Eigene Beschreibung — Text", "default": "<p>Individuell produziert in Premium-Qualit&auml;t – bereit f&uuml;r Streaming &amp; Events.</p>" },
+
+    { "type": "text", "id": "form_title", "label": "Formular-Titel", "default": "Briefing & Bestellung" },
+    { "type": "text", "id": "label_variant", "label": "Label: Variante", "default": "Wähle dein Paket" },
+
+    { "type": "text", "id": "single_group_title", "label": "Single-Gruppe Titel", "default": "Song" },
+    { "type": "text", "id": "label_song_name", "label": "Label: Songname", "default": "Songname / Titel" },
+    { "type": "text", "id": "placeholder_song_name", "label": "Platzhalter Songname", "default": "z. B. Unser Song" },
+    { "type": "text", "id": "label_song_link", "label": "Label: Referenzsong-Link", "default": "Referenzsong (YouTube/Spotify)" },
+    { "type": "text", "id": "placeholder_song_link", "label": "Platzhalter Songlink", "default": "https://…" },
+    { "type": "text", "id": "label_wishes", "label": "Label: Wünsche", "default": "Deine Wünsche" },
+    { "type": "text", "id": "placeholder_wishes", "label": "Platzhalter Wünsche", "default": "Stimmung, Text, Anlass …" },
+    { "type": "text", "id": "label_ref", "label": "Label: Referenz-Link", "default": "Cloud-Link (Dropbox/Drive)" },
+    { "type": "text", "id": "placeholder_ref", "label": "Platzhalter: Referenz-Link", "default": "https://drive.google.com/…" },
+
+    { "type": "text", "id": "group_a_title", "label": "Gruppe A — Titel", "default": "Song A" },
+    { "type": "text", "id": "label_song_name_a", "label": "A: Label Songname", "default": "Songname A" },
+    { "type": "text", "id": "placeholder_song_name_a", "label": "A: Platzhalter Songname", "default": "z. B. Erster Song" },
+    { "type": "text", "id": "label_song_link_a", "label": "A: Label Link", "default": "Referenzsong A" },
+    { "type": "text", "id": "placeholder_song_link_a", "label": "A: Platzhalter Link", "default": "https://…" },
+    { "type": "text", "id": "label_wishes_a", "label": "A: Label Wünsche", "default": "Wünsche A" },
+    { "type": "text", "id": "placeholder_wishes_a", "label": "A: Platzhalter Wünsche", "default": "Stimmung, Text …" },
+    { "type": "text", "id": "label_ref_a", "label": "A: Label Referenz", "default": "Cloud-Link A" },
+    { "type": "text", "id": "placeholder_ref_a", "label": "A: Platzhalter Referenz", "default": "https://drive.google.com/…" },
+
+    { "type": "text", "id": "group_b_title", "label": "Gruppe B — Titel", "default": "Song B" },
+    { "type": "text", "id": "label_song_name_b", "label": "B: Label Songname", "default": "Songname B" },
+    { "type": "text", "id": "placeholder_song_name_b", "label": "B: Platzhalter Songname", "default": "z. B. Zweiter Song" },
+    { "type": "text", "id": "label_song_link_b", "label": "B: Label Link", "default": "Referenzsong B" },
+    { "type": "text", "id": "placeholder_song_link_b", "label": "B: Platzhalter Link", "default": "https://…" },
+    { "type": "text", "id": "label_wishes_b", "label": "B: Label Wünsche", "default": "Wünsche B" },
+    { "type": "text", "id": "placeholder_wishes_b", "label": "B: Platzhalter Wünsche", "default": "Stimmung, Text …" },
+    { "type": "text", "id": "label_ref_b", "label": "B: Label Referenz", "default": "Cloud-Link B" },
+    { "type": "text", "id": "placeholder_ref_b", "label": "B: Platzhalter Referenz", "default": "https://drive.google.com/…" },
+
+    { "type": "checkbox", "id": "song_required", "label": "Songname Pflichtfeld (Single & Duo)", "default": true },
+    { "type": "checkbox", "id": "show_qty", "label": "Mengenfeld anzeigen", "default": true },
+    { "type": "text", "id": "label_qty", "label": "Label: Menge", "default": "Menge" },
+
+    { "type": "checkbox", "id": "show_consent", "label": "DSGVO-Checkbox zeigen", "default": true },
+    { "type": "richtext", "id": "consent_text", "label": "DSGVO-Hinweis", "default": "<p>Ich stimme der Verarbeitung meiner Daten gem&auml;&szlig; Datenschutzerkl&auml;rung zu.</p>" },
+    { "type": "text", "id": "btn_text", "label": "Button-Text", "default": "In den Warenkorb" },
+    { "type": "text", "id": "trust_badge", "label": "Trust-Badge", "default": "100 % Vertraulich · Premium-Produktion" },
+
+    { "type": "color", "id": "bg_from", "label": "Hintergrund Hellblau", "default": "#F2F7FF" },
+    { "type": "color", "id": "bg_mid", "label": "Hintergrund Hellviolett", "default": "#F2EAFF" },
+    { "type": "color", "id": "bg_to", "label": "Hintergrund Hellrosa", "default": "#FFEFF6" },
+    { "type": "color", "id": "accent", "label": "Akzentfarbe", "default": "#6E7BFF" },
+    { "type": "color", "id": "card_bg", "label": "Kartenhintergrund", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Textfarbe", "default": "#0F1225" },
+    { "type": "color", "id": "muted_color", "label": "Sekundärtext", "default": "#6D7290" }
+  ],
+  "presets": [
+    { "name": "bernard_duo" }
+  ]
+}
+{% endschema %}

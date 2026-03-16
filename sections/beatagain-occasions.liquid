@@ -1,0 +1,179 @@
+﻿<section class="ba-page ba-section" id="erlebnisse">
+  <div class="ba-shell">
+    <div class="ba-section__header ba-section__header--center" data-ba-reveal>
+      <p class="ba-eyebrow">{{ section.settings.eyebrow }}</p>
+      <h2 class="ba-heading">{{ section.settings.heading }}</h2>
+      <p class="ba-copy">{{ section.settings.subheading }}</p>
+    </div>
+
+    <div class="ba-occasion-grid">
+      {% for block in section.blocks %}
+        <article class="ba-card ba-occasion-card ba-tone-{{ block.settings.tone }}" {{ block.shopify_attributes }} data-ba-reveal data-ba-prefill-moment-card>
+          <div class="ba-card__halo"></div>
+          <div class="ba-occasion-card__content">
+            <span class="ba-badge">{{ block.settings.mood }}</span>
+            <h3>{{ block.settings.title }}</h3>
+            <p>{{ block.settings.copy }}</p>
+            <div class="ba-occasion-card__footer">
+              <span>{{ block.settings.cta_label }}</span>
+              <span class="ba-arrow">→</span>
+            </div>
+          </div>
+          <a href="{{ block.settings.link | default: '#beatagain-order' }}" class="ba-card__overlay" aria-label="{{ block.settings.title }} entdecken" data-ba-prefill-moment="{{ block.settings.prefill_value }}"></a>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "BeatAgain Anlässe",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Momente"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Überschrift",
+      "default": "Für welche Geschichte soll die Erlebniswelt entstehen?"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Einleitung",
+      "default": "Jeder Anlass bekommt seine eigene Lichtstimmung, Dramaturgie und emotionale Sprache - damit sich der erste Klick sofort richtig anfühlt."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "occasion",
+      "name": "Anlass",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Titel"
+        },
+        {
+          "type": "textarea",
+          "id": "copy",
+          "label": "Text"
+        },
+        {
+          "type": "text",
+          "id": "mood",
+          "label": "Stimmungswelt"
+        },
+        {
+          "type": "text",
+          "id": "prefill_value",
+          "label": "Wert für Bestellflow"
+        },
+        {
+          "type": "select",
+          "id": "tone",
+          "label": "Farbton",
+          "default": "birthday",
+          "options": [
+            { "value": "birthday", "label": "Geburtstag" },
+            { "value": "wedding", "label": "Hochzeit" },
+            { "value": "jubilee", "label": "Jubiläum" },
+            { "value": "family", "label": "Familie" },
+            { "value": "surprise", "label": "Überraschung" },
+            { "value": "tribute", "label": "Tribute" }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "cta_label",
+          "label": "CTA",
+          "default": "Entdecken"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "BeatAgain Anlässe",
+      "blocks": [
+        {
+          "type": "occasion",
+          "settings": {
+            "title": "Geburtstag",
+            "copy": "Eine Welt aus Bildern, Stimmen, Überraschungen und Freude - persönlich gestaltet für einen unvergesslichen Tag.",
+            "mood": "warm, golden, lebendig",
+            "prefill_value": "Geburtstag",
+            "tone": "birthday",
+            "cta_label": "Entdecken"
+          }
+        },
+        {
+          "type": "occasion",
+          "settings": {
+            "title": "Hochzeit & Verlobung",
+            "copy": "Elegante digitale Erlebniswelten für Liebe, Versprechen und gemeinsame Geschichten.",
+            "mood": "hell, fein, poetisch",
+            "prefill_value": "Hochzeit",
+            "tone": "wedding",
+            "cta_label": "Entdecken"
+          }
+        },
+        {
+          "type": "occasion",
+          "settings": {
+            "title": "Jubiläum",
+            "copy": "Für Jahre voller Erinnerungen, gemeinsamer Wege und besonderer Augenblicke.",
+            "mood": "edel, klassisch, bedeutsam",
+            "prefill_value": "Jubiläum",
+            "tone": "jubilee",
+            "cta_label": "Entdecken"
+          }
+        },
+        {
+          "type": "occasion",
+          "settings": {
+            "title": "Baby & Familie",
+            "copy": "Sanfte, liebevolle digitale Räume für neue Kapitel, Familie und Nähe.",
+            "mood": "weich, sanft, liebevoll",
+            "prefill_value": "Baby & Familie",
+            "tone": "family",
+            "cta_label": "Entdecken"
+          }
+        },
+        {
+          "type": "occasion",
+          "settings": {
+            "title": "Überraschung für einen Lieblingsmenschen",
+            "copy": "Für Herzensmenschen, die etwas Einzigartiges verdienen - privat, kreativ und voller Gefühl.",
+            "mood": "geheimnisvoll, charmant, kreativ",
+            "prefill_value": "Überraschung",
+            "tone": "surprise",
+            "cta_label": "Entdecken"
+          }
+        },
+        {
+          "type": "occasion",
+          "settings": {
+            "title": "Erinnerung / Tribute",
+            "copy": "Würdige, ruhige Erlebniswelten für Erinnerung, Wertschätzung und bleibende Nähe.",
+            "mood": "ruhig, tief, respektvoll",
+            "prefill_value": "Erinnerung",
+            "tone": "tribute",
+            "cta_label": "Entdecken"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

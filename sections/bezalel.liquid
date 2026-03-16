@@ -1,0 +1,177 @@
+{% comment %}
+  Section: Garantie Flex Premium
+  Voll flexibel (alle Texte, Icons, Bild, Farben). Premium Rauchfarben-Look.
+{% endcomment %}
+
+<section id="garantie-flex-premium" class="gfp">
+  <div class="gfp-wrap">
+    {% if section.settings.heading != blank %}
+      <h2 class="gfp-title" style="text-align: {{ section.settings.heading_align }};">
+        {{ section.settings.heading }}
+      </h2>
+    {% endif %}
+
+    {% if section.settings.staff_image != blank %}
+      <div class="gfp-staff" style="justify-content: {{ section.settings.staff_align }};">
+        <div class="gfp-staff-frame" style="--ring: {{ section.settings.accent }};">
+          <img
+            src="{{ section.settings.staff_image | image_url: width: 600 }}"
+            alt="{{ section.settings.staff_alt | default: 'Team' }}"
+            loading="lazy"
+            width="300" height="300">
+        </div>
+        {% if section.settings.staff_caption != blank %}
+          <div class="gfp-staff-caption">{{ section.settings.staff_caption }}</div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="gfp-grid" style="--cols: {{ section.settings.columns_desktop }}; --align: {{ section.settings.card_align }};">
+      {% for block in section.blocks %}
+        <article class="gfp-card" {{ block.shopify_attributes }}>
+          {% if block.settings.icon_img != blank or block.settings.icon_emoji != blank %}
+            <div class="gfp-icon">
+              {% if block.settings.icon_img != blank %}
+                <img src="{{ block.settings.icon_img | image_url: width: 80 }}" alt="Icon" loading="lazy">
+              {% else %}
+                <span class="gfp-emoji">{{ block.settings.icon_emoji }}</span>
+              {% endif %}
+            </div>
+          {% endif %}
+          {% if block.settings.title != blank %}<h3 class="gfp-card-title">{{ block.settings.title }}</h3>{% endif %}
+          {% if block.settings.text != blank %}<p class="gfp-card-text">{{ block.settings.text }}</p>{% endif %}
+        </article>
+      {% endfor %}
+    </div>
+
+    {% if section.settings.btn_label != blank and section.settings.btn_link != blank %}
+      <div class="gfp-cta" style="text-align: {{ section.settings.cta_align }};">
+        <a class="gfp-btn" href="{{ section.settings.btn_link }}">{{ section.settings.btn_label }}</a>
+      </div>
+    {% endif %}
+
+    {% if section.settings.smallprint != blank %}
+      <p class="gfp-small" style="text-align: {{ section.settings.small_align }};">{{ section.settings.smallprint }}</p>
+    {% endif %}
+  </div>
+
+  <style>
+    #garantie-flex-premium.gfp{
+      --bg: {{ section.settings.bg_color }};
+      --g1: {{ section.settings.bg_g1 }};
+      --g2: {{ section.settings.bg_g2 }};
+      --card_g1: {{ section.settings.card_g1 }};
+      --card_g2: {{ section.settings.card_g2 }};
+      --text: {{ section.settings.text_color }};
+      --muted: {{ section.settings.muted_color }};
+      --accent: {{ section.settings.accent }};
+      --radius: {{ section.settings.radius }}px;
+      --shadow: 0 18px 50px rgba(24,16,63,0.18);
+      --glassA: rgba(255,255,255,0.66);
+      --glassB: rgba(255,255,255,0.54);
+      padding: clamp(28px, 6vw, 72px) 16px;
+      color: var(--text);
+      background:
+        {% if section.settings.bg_gradient %}
+          radial-gradient(900px 500px at 12% 0%, color-mix(in oklab, var(--g1) 22%, transparent), transparent 60%),
+          radial-gradient(900px 500px at 88% 100%, color-mix(in oklab, var(--g2) 20%, transparent), transparent 60%),
+        {% endif %}
+        var(--bg);
+    }
+    .gfp-wrap{ max-width: {{ section.settings.max_width }}px; margin: 0 auto; }
+
+    .gfp-title{ font-size: clamp(24px, 4.8vw, 40px); margin: 0 0 18px; font-weight: 800; }
+
+    .gfp-staff{ display: flex; align-items: center; gap: 16px; margin: 10px 0 26px; }
+    .gfp-staff-frame{ width: clamp(120px, 18vw, 180px); aspect-ratio: 1/1; border-radius: 50%; overflow:hidden; }
+    .gfp-staff-frame img{ width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display:block; }
+    .gfp-staff-caption{ opacity:.8; font-size: 14px; color: var(--muted); }
+
+    .gfp-grid{ display: grid; grid-template-columns: 1fr; gap: clamp(14px, 3vw, 22px); }
+    @media (min-width: 900px){ .gfp-grid{ grid-template-columns: repeat(var(--cols), minmax(0,1fr)); } }
+
+    .gfp-card{
+      padding: clamp(16px, 3.5vw, 24px);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(135deg, var(--glassA), var(--glassB)) padding-box,
+        linear-gradient(135deg, var(--card_g1), var(--card_g2)) border-box;
+      border: 1px solid transparent;
+      box-shadow: 0 14px 40px rgba(24,16,63,.15);
+      backdrop-filter: blur(10px);
+      text-align: var(--align);
+    }
+    .gfp-icon{ margin-bottom: 10px; display:flex; justify-content: var(--align); }
+    .gfp-icon img{ max-width: 48px; height:auto; }
+    .gfp-emoji{ font-size: 28px; }
+
+    .gfp-card-title{ margin: 0 0 6px; font-size: 18px; font-weight: 800; }
+    .gfp-card-text{ margin: 0; color: var(--muted); }
+
+    .gfp-cta{ margin: 18px 0 6px; }
+    .gfp-btn{ display:inline-block; padding:12px 22px; border-radius:999px; font-weight:700;
+      background: var(--accent); color:#fff; text-decoration:none; }
+    .gfp-btn:hover{ filter:brightness(1.08); transform: translateY(-1px); }
+
+    .gfp-small{ margin-top: 10px; font-size: 12.8px; color: {{ section.settings.small_color }}; }
+  </style>
+
+  {% schema %}
+  {
+    "name": "Garantie Premium",
+    "settings": [
+      { "type": "text", "id": "heading", "label": "Überschrift", "default": "Unsere Garantie" },
+      { "type": "select", "id": "heading_align", "label": "Überschrift Ausrichtung", "default": "center",
+        "options": [ { "value": "left", "label": "Links" }, { "value": "center", "label": "Zentriert" }, { "value": "right", "label": "Rechts" } ]
+      },
+
+      { "type": "image_picker", "id": "staff_image", "label": "Mitarbeiter-Foto (optional)" },
+      { "type": "text", "id": "staff_alt", "label": "Alt-Text Foto", "default": "Team" },
+      { "type": "text", "id": "staff_caption", "label": "Foto-Untertitel", "default": "Mitarbeiter" },
+      { "type": "select", "id": "staff_align", "label": "Foto-Ausrichtung", "default": "center",
+        "options": [ { "value": "flex-start", "label": "Links" }, { "value": "center", "label": "Mitte" }, { "value": "flex-end", "label": "Rechts" } ]
+      },
+
+      { "type": "text", "id": "btn_label", "label": "Button-Text", "default": "Beschwerde einreichen" },
+      { "type": "url",  "id": "btn_link",  "label": "Button-Link", "default": "/" },
+      { "type": "textarea", "id": "smallprint", "label": "Kleingedruckt", "default": "Bitte beschreibe dein Anliegen kurz & konkret (z. B. gewünschte Namen/Textstellen). Die Garantie gilt für die gebuchte Leistung und eine faire Nutzung. Rechtliche/Lizenz-Vorgaben bleiben vorbehalten." },
+
+      { "type": "range", "id": "columns_desktop", "label": "Spalten (Desktop)", "min": 1, "max": 4, "step": 1, "default": 3 },
+      { "type": "select", "id": "card_align", "label": "Karten-Ausrichtung", "default": "center",
+        "options": [ { "value": "left", "label": "Links" }, { "value": "center", "label": "Zentriert" }, { "value": "right", "label": "Rechts" } ]
+      },
+
+      { "type": "checkbox", "id": "bg_gradient", "label": "Hintergrund: Rauch-Gradient aktiv", "default": true },
+      { "type": "color", "id": "bg_color", "label": "Hintergrundfarbe", "default": "#ffffff" },
+      { "type": "color", "id": "bg_g1", "label": "BG Gradient A", "default": "#c99bf9" },
+      { "type": "color", "id": "bg_g2", "label": "BG Gradient B", "default": "#76c7f6" },
+
+      { "type": "color", "id": "card_g1", "label": "Card Gradient A", "default": "#ffffff" },
+      { "type": "color", "id": "card_g2", "label": "Card Gradient B", "default": "#ffffff" },
+
+      { "type": "color", "id": "text_color", "label": "Textfarbe", "default": "#0f0f16" },
+      { "type": "color", "id": "muted_color", "label": "Muted-Farbe", "default": "#5f6a86" },
+      { "type": "color", "id": "small_color", "label": "Kleingedruckt-Farbe", "default": "#6f7899" },
+      { "type": "color", "id": "accent", "label": "Akzentfarbe", "default": "#6e4bff" },
+
+      { "type": "range", "id": "radius", "label": "Rundung (px)", "min": 8, "max": 36, "step": 1, "default": 20 },
+      { "type": "number", "id": "max_width", "label": "Max. Breite (px)", "default": 1100 }
+    ],
+    "blocks": [
+      {
+        "type": "point",
+        "name": "Punkt",
+        "settings": [
+          { "type": "image_picker", "id": "icon_img", "label": "Icon (Bild)" },
+          { "type": "text", "id": "icon_emoji", "label": "Icon (Emoji, Fallback)", "default": "⭐" },
+          { "type": "text", "id": "title", "label": "Titel", "default": "Titel" },
+          { "type": "textarea", "id": "text", "label": "Text", "default": "Beschreibung" }
+        ]
+      }
+    ],
+    "presets": [
+      { "name": "Garantie Premium", "blocks": [ { "type": "point" }, { "type": "point" }, { "type": "point" } ] }
+    ]
+  }
+  {% endschema %}
+</section>

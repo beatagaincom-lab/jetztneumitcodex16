@@ -1,0 +1,49 @@
+{% schema %}
+{
+  "name": "Garantie",
+  "settings": [
+    { "type": "text", "id": "tag", "label": "Tag (optional)", "default": "Unsere Garantie" },
+    { "type": "text", "id": "heading", "label": "Überschrift", "default": "Qualität mit Rückgabegarantie" },
+    { "type": "textarea", "id": "lead", "label": "Einleitung", "default": "Jeder Song wird zweistufig geprüft – musikalisch, technisch und inhaltlich. Erst wenn alles sitzt, liefern wir aus." },
+
+    { "type": "text", "id": "cta_label", "label": "CTA-Label", "default": "Beschwerde einreichen" },
+    { "type": "url",  "id": "cta_link",  "label": "CTA-Link" },
+
+    { "type": "textarea", "id": "note", "label": "Kleingedrucktes", "default": "Bitte beschreibe dein Anliegen kurz & konkret (z. B. gewünschte Namen/Textstellen). Die Garantie gilt für die gebuchte Leistung und eine faire Nutzung. Rechtliche/Lizenz-Vorgaben bleiben vorbehalten." },
+
+    { "type": "checkbox", "id": "shadow", "label": "Section-Schatten", "default": true },
+    { "type": "checkbox", "id": "card_shadow", "label": "Kartenschatten", "default": true },
+    { "type": "checkbox", "id": "glass", "label": "Frosted-Glass", "default": true },
+
+    { "type": "range", "id": "card_alpha", "label": "Karten-Transparenz", "min": 0, "max": 1, "step": 0.1, "default": 0.1 },
+
+    { "type": "range", "id": "radius", "label": "Eckenradius", "min": 8, "max": 36, "step": 1, "default": 24 },
+    { "type": "range", "id": "pad", "label": "Innenabstand", "min": 16, "max": 64, "step": 2, "default": 28 },
+
+    { "type": "color", "id": "bg", "label": "Hintergrund", "default": "#0f0f16" },
+    { "type": "color", "id": "fg", "label": "Textfarbe", "default": "#ffffff" },
+    { "type": "color", "id": "accent", "label": "Akzentfarbe", "default": "#7B2CBF" }
+  ],
+  "blocks": [
+    {
+      "type": "point",
+      "name": "Punkt",
+      "settings": [
+        { "type": "text", "id": "emoji", "label": "Icon/Emoji", "default": "🔎" },
+        { "type": "text", "id": "title", "label": "Titel", "default": "Double-Check" },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "Für jeden Auftrag gibt es einen zweistufigen Check: Produktion & unabhängige Endkontrolle. So stellen wir sicher, dass 100 % deiner Wünsche umgesetzt sind." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Garantie",
+      "blocks": [
+        { "type": "point", "settings": { "emoji": "🔎", "title": "Double-Check", "text": "Für jeden Auftrag gibt es einen zweistufigen Check: Produktion & unabhängige Endkontrolle. So stellen wir sicher, dass 100 % deiner Wünsche umgesetzt sind." } },
+        { "type": "point", "settings": { "emoji": "🤝", "title": "Sofort-Goodwill", "text": "Nicht zufrieden? Ohne Rückfragen erhältst du CHF 10 direkt zurück. Melde dich innerhalb von 7 Tagen nach Lieferung." } },
+        { "type": "point", "settings": { "emoji": "🛡️", "title": "Fachprüfung & Erstattung", "text": "Wenn danach noch Punkte offen sind, prüft unser Qualitäts-Team deine Beschwerde im Detail. Liegt der Fehler bei uns, erstatten wir den vollen Betrag." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,278 @@
+{% comment %}
+  File: sections/audio-showcase-premium.liquid
+  Purpose: Premium-Showcase für Musikbeispiele (2+ Hörproben) mit edlem Player & Testimonials
+  Notes:
+    - Shopify-konformes Schema (keine Default-URLs, keine unzulässigen Felder)
+    - Komplett editierbar, responsive 2-Spalten-Grid (Desktop) / 1-Spalte (Mobile)
+    - Optionaler Rauch-/Wave-Hintergrund über Section-Settings
+{% endcomment %}
+<section id="audio-showcase-{{ section.id }}" class="asp" style="--asp-bg: {{ section.settings.bg_color }}; --asp-text: {{ section.settings.text_color }}; --asp-muted: {{ section.settings.muted_color }}; --asp-ac1: {{ section.settings.accent_1 }}; --asp-ac2: {{ section.settings.accent_2 }}; --asp-ac3: {{ section.settings.accent_3 }};">
+  {% if section.settings.bg_image != blank %}
+    <div class="asp-bgwrap">
+      <img class="asp-bg" src="{{ section.settings.bg_image | image_url: width: 2400 }}" alt="" loading="lazy">
+      {% if section.settings.bg_overlay %}<div class="asp-overlay"></div>{% endif %}
+    </div>
+  {% elsif section.settings.synthetic_smoke %}
+    <div class="asp-smoke" aria-hidden="true"></div>
+  {% endif %}
+
+  <div class="asp-inner {{ section.settings.align }} {{ section.settings.maxw }}">
+    <header class="asp-head">
+      {% if section.settings.kicker != blank %}<p class="asp-kicker">{{ section.settings.kicker }}</p>{% endif %}
+      <h2 class="asp-title">{{ section.settings.title }}</h2>
+      {% if section.settings.sub != blank %}<p class="asp-sub">{{ section.settings.sub }}</p>{% endif %}
+    </header>
+
+    <div class="asp-grid">
+      {% for block in section.blocks %}
+        {% case block.type %}
+        {% when 'track' %}
+          <article class="asp-card" {{ block.shopify_attributes }}>
+            <div class="asp-media">
+              {% if block.settings.cover != blank %}
+                <img class="asp-cover" src="{{ block.settings.cover | image_url: width: 900 }}" alt="{{ block.settings.title | escape }}" loading="lazy">
+              {% else %}
+                <div class="asp-cover asp-cover--placeholder" aria-hidden="true">
+                  <div class="asp-equalizer" data-for="player-{{ block.id }}">
+                    <span></span><span></span><span></span><span></span><span></span>
+                  </div>
+                </div>
+              {% endif %}
+
+              <button class="asp-play" data-player="player-{{ block.id }}" aria-label="{{ block.settings.play_label }}" {% if block.settings.audio == blank %}disabled aria-disabled="true"{% endif %}>
+                <span class="asp-icon asp-icon--play" aria-hidden="true">▶</span>
+                <span class="asp-icon asp-icon--pause" aria-hidden="true">⏸</span>
+              </button>
+
+              {% if block.settings.audio != blank %}
+                <audio id="player-{{ block.id }}" preload="metadata">
+                  <source src="{{ block.settings.audio }}">
+                </audio>
+              {% endif %}
+
+              <div class="asp-progress" data-for="player-{{ block.id }}">
+                <div class="asp-bar"><span class="asp-fill"></span></div>
+                <div class="asp-time"><span class="asp-current">0:00</span> / <span class="asp-duration">0:00</span></div>
+              </div>
+            </div>
+
+            <div class="asp-copy">
+              <h3 class="asp-track-title">{{ block.settings.title }}</h3>
+              {% if block.settings.subtitle != blank %}<p class="asp-track-sub">{{ block.settings.subtitle }}</p>{% endif %}
+              {% if block.settings.description != blank %}<div class="asp-text">{{ block.settings.description }}</div>{% endif %}
+
+              {% if block.settings.show_testimonial %}
+                <div class="asp-testimonial">
+                  <div class="asp-testimonial-head">
+                    {% if block.settings.avatar != blank %}
+                      <img class="asp-avatar" src="{{ block.settings.avatar | image_url: width: 120 }}" alt="{{ block.settings.author | escape }}" loading="lazy">
+                    {% endif %}
+                    <div class="asp-author-wrap">
+                      <p class="asp-author">{{ block.settings.author }}</p>
+                      {% if block.settings.role != blank %}<p class="asp-role">{{ block.settings.role }}</p>{% endif %}
+                      {% if block.settings.rating > 0 %}
+                        <div class="asp-stars" aria-label="{{ block.settings.rating }} von 5 Sternen">
+                          {% for i in (1..5) %}
+                            <span class="asp-star{% if i <= block.settings.rating %} is-on{% endif %}" aria-hidden="true">★</span>
+                          {% endfor %}
+                        </div>
+                      {% endif %}
+                    </div>
+                  </div>
+                  {% if block.settings.quote != blank %}
+                    <blockquote class="asp-quote">“{{ block.settings.quote }}”</blockquote>
+                  {% endif %}
+                </div>
+              {% endif %}
+            </div>
+          </article>
+        {% endcase %}
+      {% endfor %}
+    </div>
+
+    {% if section.settings.cta_label != blank %}
+      <div class="asp-cta">
+        <a class="asp-btn" href="{{ section.settings.cta_link }}">{{ section.settings.cta_label }}</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <style>
+    #audio-showcase-{{ section.id }}{ position:relative; background: var(--asp-bg); color: var(--asp-text); overflow:hidden; }
+    #audio-showcase-{{ section.id }} .asp-inner{ width:min(1200px,92vw); margin:0 auto; padding: clamp(2.6rem, 5vw, 5rem) 0; position:relative; z-index:1; }
+    #audio-showcase-{{ section.id }} .asp-inner.align-center{ text-align:center; }
+    #audio-showcase-{{ section.id }} .asp-inner.align-left{ text-align:left; }
+    #audio-showcase-{{ section.id }} .asp-inner.maxw-narrow{ width:min(980px,92vw); }
+    #audio-showcase-{{ section.id }} .asp-inner.maxw-wide{ width:min(1400px,94vw); }
+
+    /* BG media */
+    #audio-showcase-{{ section.id }} .asp-bgwrap{ position:absolute; inset:0; z-index:0; pointer-events:none; }
+    #audio-showcase-{{ section.id }} .asp-bg{ width:100%; height:100%; object-fit:cover; opacity: {{ section.settings.bg_opacity }}%; filter: {{ section.settings.bg_blur }}; }
+    #audio-showcase-{{ section.id }} .asp-overlay{ position:absolute; inset:0; background: radial-gradient(1000px 600px at 10% 10%, color-mix(in oklab, var(--asp-ac3) 22%, transparent), transparent 60%), linear-gradient(135deg, color-mix(in oklab, var(--asp-ac1) 12%, transparent), transparent 45%); }
+
+    /* Synthetic smoke gradient */
+    #audio-showcase-{{ section.id }} .asp-smoke{ position:absolute; inset:auto -12% -22% -12%; height:60%; background: conic-gradient(from 210deg at 30% 40%, color-mix(in oklab, var(--asp-ac1) 68%, transparent) 0 20%, color-mix(in oklab, var(--asp-ac2) 70%, transparent) 25% 55%, color-mix(in oklab, var(--asp-ac3) 70%, transparent) 60% 85%, transparent 92%); filter: blur(44px) saturate(115%); opacity:.45; z-index:0; }
+
+    /* Header */
+    #audio-showcase-{{ section.id }} .asp-head{ margin-bottom: clamp(1.4rem, 3vw, 2rem); }
+    #audio-showcase-{{ section.id }} .asp-kicker{ font-size:.9rem; letter-spacing:.08em; text-transform:uppercase; color: var(--asp-muted); margin:0 0 .35rem; }
+    #audio-showcase-{{ section.id }} .asp-title{ font-size: clamp(1.9rem, 3.4vw, 2.6rem); line-height:1.15; margin:0; font-weight:700; background: linear-gradient(90deg, var(--asp-ac2), var(--asp-ac3)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    #audio-showcase-{{ section.id }} .asp-sub{ color: color-mix(in oklab, var(--asp-text) 88%, #000 12%); margin:.45rem 0 0; }
+
+    /* Grid */
+    #audio-showcase-{{ section.id }} .asp-grid{ display:grid; gap: clamp(1rem, 2.5vw, 1.4rem); grid-template-columns: 1fr; }
+    @media(min-width: 900px){ #audio-showcase-{{ section.id }} .asp-grid{ grid-template-columns: repeat(2, 1fr); } }
+
+    /* Card */
+    #audio-showcase-{{ section.id }} .asp-card{ background: linear-gradient(135deg, color-mix(in oklab, var(--asp-ac1) 14%, transparent), color-mix(in oklab, var(--asp-ac2) 14%, transparent)); border:1px solid color-mix(in oklab, var(--asp-text) 16%, transparent); border-radius:1.1rem; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,0.45); backdrop-filter: blur(10px) saturate(130%); display:grid; grid-template-rows:auto 1fr; }
+
+    /* Media */
+    #audio-showcase-{{ section.id }} .asp-media{ position:relative; }
+    #audio-showcase-{{ section.id }} .asp-cover{ display:block; width:100%; height:auto; object-fit:cover; }
+    #audio-showcase-{{ section.id }} .asp-cover--placeholder{ height:220px; display:grid; place-items:center; background: linear-gradient(135deg, color-mix(in oklab, var(--asp-ac2) 18%, transparent), color-mix(in oklab, var(--asp-ac3) 18%, transparent)); }
+
+    /* Equalizer */
+    #audio-showcase-{{ section.id }} .asp-equalizer{ display:flex; gap:4px; align-items:flex-end; height:38px; opacity:.7; }
+    #audio-showcase-{{ section.id }} .asp-equalizer span{ width:6px; height:10px; background:linear-gradient(180deg, var(--asp-ac1), var(--asp-ac2)); border-radius:999px; animation: aspBar 1s infinite ease-in-out; }
+    #audio-showcase-{{ section.id }} .asp-equalizer span:nth-child(2){ animation-delay:.1s }
+    #audio-showcase-{{ section.id }} .asp-equalizer span:nth-child(3){ animation-delay:.2s }
+    #audio-showcase-{{ section.id }} .asp-equalizer span:nth-child(4){ animation-delay:.3s }
+    #audio-showcase-{{ section.id }} .asp-equalizer span:nth-child(5){ animation-delay:.4s }
+    @keyframes aspBar { 0%,100%{ height:10px } 50%{ height:34px } }
+
+    /* Player */
+    #audio-showcase-{{ section.id }} .asp-play{ position:absolute; inset:auto 1rem 1rem auto; z-index:2; display:inline-flex; align-items:center; justify-content:center; width:56px; height:56px; border:none; border-radius:999px; cursor:pointer; font-size:1rem; font-weight:700; background:linear-gradient(135deg, var(--asp-ac1), var(--asp-ac2)); color:#fff; box-shadow:0 14px 30px color-mix(in oklab, var(--asp-ac2) 35%, transparent); transition: transform .2s ease, filter .2s ease; }
+    #audio-showcase-{{ section.id }} .asp-play:hover{ filter:brightness(1.08); transform: translateY(-1px); }
+    #audio-showcase-{{ section.id }} .asp-play[disabled]{ opacity:.4; cursor:not-allowed; box-shadow:none; }
+    #audio-showcase-{{ section.id }} .asp-icon--pause{ display:none }
+    #audio-showcase-{{ section.id }} .is-playing .asp-icon--play{ display:none }
+    #audio-showcase-{{ section.id }} .is-playing .asp-icon--pause{ display:inline }
+
+    #audio-showcase-{{ section.id }} .asp-progress{ display:flex; align-items:center; gap:.75rem; padding: .8rem 1rem 1rem; }
+    #audio-showcase-{{ section.id }} .asp-bar{ position:relative; height:6px; flex:1; background: color-mix(in oklab, var(--asp-text) 16%, transparent); border-radius:999px; overflow:hidden; cursor:pointer; }
+    #audio-showcase-{{ section.id }} .asp-fill{ position:absolute; left:0; top:0; bottom:0; width:0%; background:linear-gradient(90deg, var(--asp-ac2), var(--asp-ac3)); border-radius:inherit; }
+    #audio-showcase-{{ section.id }} .asp-time{ font-size:.9rem; color:var(--asp-muted); white-space:nowrap; }
+
+    /* Copy */
+    #audio-showcase-{{ section.id }} .asp-copy{ padding: 0 1.2rem 1.2rem; }
+    #audio-showcase-{{ section.id }} .asp-track-title{ font-size: clamp(1.15rem, 1.8vw, 1.35rem); margin: .2rem 0 .25rem; color: var(--asp-text); }
+    #audio-showcase-{{ section.id }} .asp-track-sub{ color:var(--asp-muted); margin:0 0 .6rem; }
+    #audio-showcase-{{ section.id }} .asp-text{ color:var(--asp-muted); line-height:1.7; }
+
+    /* Testimonial */
+    #audio-showcase-{{ section.id }} .asp-testimonial{ margin-top: 1rem; background: color-mix(in oklab, var(--asp-text) 6%, transparent); border:1px solid color-mix(in oklab, var(--asp-text) 16%, transparent); border-radius:.9rem; padding: .85rem; backdrop-filter: blur(6px) saturate(120%); }
+    #audio-showcase-{{ section.id }} .asp-testimonial-head{ display:flex; gap:.75rem; align-items:center; }
+    #audio-showcase-{{ section.id }} .asp-avatar{ width:42px; height:42px; border-radius:999px; object-fit:cover; }
+    #audio-showcase-{{ section.id }} .asp-author{ margin:0; font-weight:600; color: var(--asp-text); }
+    #audio-showcase-{{ section.id }} .asp-role{ margin:.1rem 0 0; font-size:.9rem; color:var(--asp-muted); }
+    #audio-showcase-{{ section.id }} .asp-stars{ margin-top:.25rem; font-size: .95rem; letter-spacing:.08em; color: var(--asp-text); }
+    #audio-showcase-{{ section.id }} .asp-star{ opacity:.35 }
+    #audio-showcase-{{ section.id }} .asp-star.is-on{ opacity:1; }
+    #audio-showcase-{{ section.id }} .asp-quote{ margin:.6rem 0 0; color: color-mix(in oklab, var(--asp-text) 92%, #000 8%); line-height:1.6; }
+
+    /* CTA */
+    #audio-showcase-{{ section.id }} .asp-cta{ text-align:center; margin-top: clamp(1rem, 2.5vw, 1.8rem); }
+    #audio-showcase-{{ section.id }} .asp-btn{ display:inline-block; border-radius:999px; padding:.9rem 1.25rem; font-weight:600; text-decoration:none; background:linear-gradient(135deg, var(--asp-ac1), var(--asp-ac2)); color:#fff; box-shadow:0 10px 30px color-mix(in oklab, var(--asp-ac2) 35%, transparent); transition: transform .2s ease, filter .2s ease; }
+    #audio-showcase-{{ section.id }} .asp-btn:hover{ filter:brightness(1.1); transform: translateY(-1px); }
+  </style>
+
+  <script>
+    (function(){
+      const root = document.getElementById('audio-showcase-{{ section.id }}');
+      if(!root) return;
+      const players = new Map();
+      function fmt(t){ if(isNaN(t)||!isFinite(t)) return '0:00'; const m=Math.floor(t/60), s=Math.floor(t%60).toString().padStart(2,'0'); return `${m}:${s}`; }
+      function setPlaying(btn, on){ if(!btn) return; btn.classList.toggle('is-playing', !!on); }
+      function attach(player){
+        const id=player.id; if(players.has(id)) return; players.set(id, player);
+        const card = player.closest('.asp-card');
+        const btn = card.querySelector(`[data-player="${id}"]`);
+        const prog = card.querySelector(`.asp-progress[data-for="${id}"]`);
+        const fill = prog.querySelector('.asp-fill');
+        const cur = prog.querySelector('.asp-current');
+        const dur = prog.querySelector('.asp-duration');
+        const bar = prog.querySelector('.asp-bar');
+
+        function pauseOthers(){ players.forEach((p, pid)=>{ if(pid!==id){ p.pause(); } }); }
+
+        player.addEventListener('loadedmetadata', ()=>{ dur.textContent = fmt(player.duration); });
+        player.addEventListener('timeupdate', ()=>{ cur.textContent = fmt(player.currentTime); const pct = player.duration ? (player.currentTime/player.duration)*100 : 0; fill.style.width = pct + '%'; });
+        player.addEventListener('play', ()=>{ setPlaying(btn, true); pauseOthers(); });
+        player.addEventListener('pause', ()=>{ setPlaying(btn, false); });
+        player.addEventListener('ended', ()=>{ player.currentTime = 0; player.pause(); });
+
+        btn && btn.addEventListener('click', ()=>{ if(player.paused) player.play(); else player.pause(); });
+        bar && bar.addEventListener('click', (e)=>{ const r=bar.getBoundingClientRect(); const x=e.clientX-r.left; const pct=x/r.width; if(player.duration){ player.currentTime = player.duration * pct; }});
+      }
+
+      root.querySelectorAll('audio').forEach(attach);
+    })();
+  </script>
+
+  {% schema %}
+  {
+    "name": "Audio Showcase – Premium",
+    "tag": "section",
+    "class": "section--audio-showcase-premium",
+    "max_blocks": 12,
+    "settings": [
+      { "type": "text", "id": "kicker", "label": "Kicker / Oberzeile", "default": "Hör doch mal rein" },
+      { "type": "text", "id": "title", "label": "Überschrift", "default": "So könnten deine Songs klingen" },
+      { "type": "text", "id": "sub", "label": "Subheadline", "default": "Zwei Beispiele – anklicken & sofort hören. Darunter echte Stimmen unserer Kund:innen." },
+
+      { "type": "select", "id": "align", "label": "Ausrichtung Header", "default": "align-center", "options": [
+        {"value":"align-left","label":"Links"}, {"value":"align-center","label":"Zentriert"}
+      ]},
+      { "type": "select", "id": "maxw", "label": "Maximale Breite", "default": "maxw-default", "options": [
+        {"value":"maxw-narrow","label":"Schmal"}, {"value":"maxw-default","label":"Standard"}, {"value":"maxw-wide","label":"Breit"}
+      ]},
+
+      { "type": "image_picker", "id": "bg_image", "label": "Hintergrundbild (Rauch-Wave, optional)" },
+      { "type": "checkbox", "id": "bg_overlay", "label": "Farb-Overlay über Hintergrundbild", "default": true },
+      { "type": "range", "id": "bg_opacity", "label": "Bild-Deckkraft (%)", "min": 0, "max": 100, "step": 5, "default": 60 },
+      { "type": "select", "id": "bg_blur", "label": "Bild-Unschärfe", "default": "none", "options": [
+        {"value":"none","label":"Keine"}, {"value":"blur(4px)","label":"Leicht"}, {"value":"blur(8px)","label":"Mittel"}, {"value":"blur(12px)","label":"Stark"}
+      ]},
+      { "type": "checkbox", "id": "synthetic_smoke", "label": "Künstliche Rauch-Welle (ohne Bild)", "default": false },
+
+      { "type": "color", "id": "accent_1", "label": "Akzent 1 (Violett/Indigo)", "default": "#7c3aed" },
+      { "type": "color", "id": "accent_2", "label": "Akzent 2 (Blau/Violett)", "default": "#4f46e5" },
+      { "type": "color", "id": "accent_3", "label": "Akzent 3 (Sky/Rot-Blau)", "default": "#0ea5e9" },
+      { "type": "color", "id": "text_color", "label": "Textfarbe", "default": "#ffffff" },
+      { "type": "color", "id": "muted_color", "label": "Sekundärtext", "default": "#cfd2dc" },
+      { "type": "color", "id": "bg_color", "label": "Hintergrund", "default": "#0f0f16" },
+
+      { "type": "text", "id": "cta_label", "label": "CTA Button – Label" },
+      { "type": "url", "id": "cta_link", "label": "CTA Button – Link" }
+    ],
+
+    "blocks": [
+      {
+        "type": "track",
+        "name": "Track",
+        "settings": [
+          { "type": "text", "id": "title", "label": "Track-Titel", "default": "Beispiel – Emo-POP" },
+          { "type": "text", "id": "subtitle", "label": "Subtitel", "default": "Gefühlvoll & modern" },
+          { "type": "richtext", "id": "description", "label": "Beschreibung", "default": "<p>Kurzbeschreibung des Stils, der Stimmung und des Anlasses. Alles frei editierbar.</p>" },
+          { "type": "image_picker", "id": "cover", "label": "Cover / Bild" },
+          { "type": "url", "id": "audio", "label": "Audio-Quelle (Datei-URL)", "info": "Im Admin unter Inhalte → Dateien hochladen und hier die Datei-URL einfügen (MP3/OGG/WAV)." },
+          { "type": "text", "id": "play_label", "label": "Play-Button Label (A11y)", "default": "Hörprobe abspielen / pausieren" },
+          { "type": "checkbox", "id": "show_testimonial", "label": "Kunden-Statement anzeigen", "default": true },
+          { "type": "image_picker", "id": "avatar", "label": "Avatar (optional)" },
+          { "type": "text", "id": "author", "label": "Name", "default": "Samira K." },
+          { "type": "text", "id": "role", "label": "Rolle / Anlass", "default": "Geburtstagsüberraschung" },
+          { "type": "range", "id": "rating", "label": "Sternebewertung", "min": 0, "max": 5, "step": 1, "default": 5 },
+          { "type": "textarea", "id": "quote", "label": "Zitat / Feedback", "default": "Das Lied hat uns alle zu Tränen gerührt – absolute Empfehlung!" }
+        ]
+      }
+    ],
+
+    "presets": [
+      {
+        "name": "Audio Showcase – Premium",
+        "blocks": [ { "type": "track" }, { "type": "track" } ]
+      }
+    ]
+  }
+  {% endschema %}
+</section>

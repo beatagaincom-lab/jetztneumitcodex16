@@ -1,0 +1,37 @@
+﻿<section class="ba-page ba-section ba-section--final">
+  <div class="ba-shell">
+    <div class="ba-final-card ba-surface" data-ba-reveal>
+      <p class="ba-eyebrow">{{ section.settings.eyebrow }}</p>
+      <h2 class="ba-heading">{{ section.settings.heading }}</h2>
+      <p class="ba-copy ba-copy--lead">{{ section.settings.subheading }}</p>
+      <div class="ba-action-row ba-action-row--center">
+        <a href="{{ section.settings.primary_link | default: '#beatagain-order' }}" class="ba-button" data-ba-magnetic>
+          {{ section.settings.primary_label }}
+        </a>
+        <a href="{{ section.settings.secondary_link | default: '#preise' }}" class="ba-button ba-button--secondary" data-ba-magnetic>
+          {{ section.settings.secondary_label }}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "BeatAgain Final CTA",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Abschluss" },
+    { "type": "textarea", "id": "heading", "label": "Überschrift", "default": "Manche Momente verdienen mehr als Worte. Sie verdienen ihre eigene Welt." },
+    { "type": "textarea", "id": "subheading", "label": "Text", "default": "BeatAgain macht aus Liebe, Erinnerung und Bedeutung ein digitales Erlebnis, das bleibt." },
+    { "type": "text", "id": "primary_label", "label": "Primärer CTA", "default": "Jetzt Erlebnis starten" },
+    { "type": "url", "id": "primary_link", "label": "Link primärer CTA" },
+    { "type": "text", "id": "secondary_label", "label": "Sekundärer CTA", "default": "Pakete ansehen" },
+    { "type": "url", "id": "secondary_link", "label": "Link sekundärer CTA" }
+  ],
+  "presets": [
+    {
+      "name": "BeatAgain Final CTA"
+    }
+  ]
+}
+{% endschema %}

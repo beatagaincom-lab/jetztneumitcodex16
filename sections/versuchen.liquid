@@ -1,0 +1,306 @@
+{% comment %}
+  Section: How It Works – Premium Design mit mehrstufigem Farbverlauf, Glassmorphism, Hover-Effekten und dynamischen Animationen.
+  - Farbverlauf von Violett/Blau oben → sanft in Dunkelgrau unten.
+  - Schwebende Cards mit Glassmorphism.
+  - Animierte CTA-Buttons mit Glow und Hover-Effekten.
+{% endcomment %}
+<section id="how-it-works-{{ section.id }}" class="how-it-works"
+  style="
+    --hiw-bg1: {{ section.settings.bg1 }};
+    --hiw-bg2: {{ section.settings.bg2 }};
+    --hiw-accent: {{ section.settings.accent }};
+    --hiw-text: {{ section.settings.text }};
+    --hiw-muted: {{ section.settings.muted }};
+    --hiw-glow: {{ section.settings.glow_strength }}px;
+    --hiw-card-shadow: {{ section.settings.card_shadow }};
+    --hiw-card-border: {{ section.settings.card_border }};
+    --hiw-card-opacity: {{ section.settings.card_opacity }};
+  ">
+  <div class="hiw__inner">
+    <header class="hiw__header">
+      <h2 class="hiw__title">{{ section.settings.title }}</h2>
+      {% if section.settings.subheadline != blank %}
+        <p class="hiw__subheadline">{{ section.settings.subheadline }}</p>
+      {% endif %}
+    </header>
+
+    <div class="hiw__steps">
+      {% for block in section.blocks %}
+        <div class="hiw__step">
+          <div class="hiw__icon">
+            <img src="{{ block.settings.icon | image_url: width: 64 }}" alt="{{ block.settings.step_name }} icon" />
+          </div>
+          <div class="hiw__content">
+            <h3 class="hiw__step-title">{{ block.settings.step_name }}</h3>
+            <p class="hiw__step-desc">{{ block.settings.step_description }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if section.settings.cta_label != blank %}
+      <div class="hiw__cta">
+        <a class="hiw__cta-btn" href="{{ section.settings.cta_link }}">{{ section.settings.cta_label }}</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <style>
+    /* === Hintergrund: Mehrstufiger, weicher Farbverlauf von Violett/Blau zu Dunkelgrau === */
+    #how-it-works-{{ section.id }} {
+      background: linear-gradient(180deg, 
+        var(--hiw-bg1) 0%, 
+        var(--hiw-bg2) 60%, 
+        #1f1f1f 100%);
+      color: var(--hiw-text);
+      padding: 3rem 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      transition: background 0.5s ease;
+    }
+
+    /* === Header === */
+    .hiw__header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .hiw__title {
+      font-size: 3rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--hiw-accent), #ffffff);
+      -webkit-background-clip: text;
+      color: transparent;
+      text-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+    }
+    .hiw__subheadline {
+      font-size: 1.25rem;
+      color: var(--hiw-muted);
+      font-weight: 600;
+      margin-top: 0.5rem;
+    }
+
+    /* === Steps - Schwebende, animierte Cards mit Glassmorphism === */
+    .hiw__steps {
+      display: grid;
+      gap: 2rem;
+      grid-template-columns: 1fr;
+      animation: fadeInUp 0.6s ease-out;
+    }
+    @media (min-width: 768px) {
+      .hiw__steps {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+    }
+
+    .hiw__step {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      backdrop-filter: blur(10px) saturate(130%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .hiw__step:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .hiw__icon {
+      flex-shrink: 0;
+      margin-right: 1.5rem;
+    }
+    .hiw__icon img {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+    }
+
+    .hiw__content {
+      flex-grow: 1;
+    }
+    .hiw__step-title {
+      font-size: 1.5rem;
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+    }
+    .hiw__step-desc {
+      font-size: 1rem;
+      color: var(--hiw-muted);
+    }
+
+    /* === CTA - Button Animation mit Glow und Hover-Effekten === */
+    .hiw__cta {
+      text-align: center;
+      margin-top: 3rem;
+    }
+    .hiw__cta-btn {
+      background: linear-gradient(135deg, var(--hiw-accent), #ff63a1);
+      color: #fff;
+      padding: 1.2rem 2.5rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: bold;
+      box-shadow: 0 12px 30px rgba(255, 99, 161, 0.3);
+      transition: background 0.4s ease, transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .hiw__cta-btn:hover {
+      background: linear-gradient(135deg, #ff63a1, var(--hiw-accent));
+      transform: scale(1.05);
+      box-shadow: 0 12px 40px rgba(255, 99, 161, 0.5);
+    }
+
+    /* === Fade-in für Steps === */
+    @keyframes fadeInUp {
+      0% {
+        opacity: 0;
+        transform: translateY(50px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* === Custom Schatteneffekte für Cards und Hover === */
+    .hiw__step {
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+  </style>
+</section>
+
+{% schema %}
+{
+  "name": "How It Works",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "So funktioniert BeatAgain"
+    },
+    {
+      "type": "text",
+      "id": "subheadline",
+      "label": "Subheadline",
+      "default": "Hier findest du die wichtigsten Infos rund um deinen Song, Bestellung und Ablauf."
+    },
+    {
+      "type": "color",
+      "id": "bg1",
+      "label": "Top Background Color",
+      "default": "#7c3aed"
+    },
+    {
+      "type": "color",
+      "id": "bg2",
+      "label": "Middle Background Color",
+      "default": "#6a5bd4"
+    },
+    {
+      "type": "color",
+      "id": "accent",
+      "label": "Accent Color",
+      "default": "#ec4899"
+    },
+    {
+      "type": "color",
+      "id": "text",
+      "label": "Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "muted",
+      "label": "Muted Text Color",
+      "default": "#cfd2dc"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "CTA Button Label",
+      "default": "Jetzt starten"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA Button Link"
+    },
+    {
+      "type": "range",
+      "id": "glow_strength",
+      "label": "Glow-Stärke (px)",
+      "min": 5,
+      "max": 20,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "card_shadow",
+      "label": "Card Shadow Strength",
+      "min": 0,
+      "max": 15,
+      "step": 1,
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "card_opacity",
+      "label": "Card Opacity",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "default": 60
+    },
+    {
+      "type": "color",
+      "id": "card_border",
+      "label": "Card Border Color",
+      "default": "#ffffff"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        {
+          "type": "text",
+          "id": "step_name",
+          "label": "Step Name",
+          "default": "Song auswählen"
+        },
+        {
+          "type": "text",
+          "id": "step_description",
+          "label": "Step Description",
+          "default": "Wähle das gewünschte Lied aus, füge einen Link hinzu oder lade eine persönliche Aufnahme hoch."
+        },
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "Step Icon"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "How It Works",
+      "blocks": [
+        { "type": "step" },
+        { "type": "step" },
+        { "type": "step" },
+        { "type": "step" }
+      ]
+    }
+  ]
+}
+{% endschema %}

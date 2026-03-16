@@ -1,0 +1,429 @@
+{% comment %}
+  Garantie Clean – Premium Look (hell)
+  ✅ Desktop: Grid wie bisher
+  ✅ Mobile: PERFECT Centered Swipe-Carousel (Scroll-snap center) + Peek + Dots + Hint
+  ✅ Lightweight: CSS + kleines JS (Dots/Active State)
+{% endcomment %}
+
+<section id="garantie-clean" class="gc" role="region" aria-label="{{ section.settings.heading | default: 'Garantie' }}">
+  <div class="gc-wrap">
+
+    {% if section.settings.heading != blank %}
+      <h2 class="gc-title" style="font-size: {{ section.settings.heading_size }}px; text-align: center;">
+        {{ section.settings.heading }}
+      </h2>
+    {% endif %}
+
+    {%- comment -%} Foto-Spot OBEN (zentriert) {%- endcomment -%}
+    {% if section.settings.photo_enable and section.settings.photo_image != blank and section.settings.photo_position == 'top' %}
+      <div class="gc-hero">
+        <div class="gc-hero-frame {{ section.settings.photo_shape }}">
+          <img src="{{ section.settings.photo_image | image_url: width: 1400 }}" alt="{{ section.settings.photo_alt | default: 'Team' }}" loading="lazy">
+        </div>
+        {% if section.settings.photo_caption != blank %}
+          <div class="gc-hero-caption" style="font-size: {{ section.settings.photo_caption_size }}px;">{{ section.settings.photo_caption }}</div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {%- assign points_count = section.blocks.size -%}
+
+    <!-- Garantie-Punkte -->
+    <div class="gc-grid" style="--cols: {{ section.settings.columns_desktop }};">
+      {% for block in section.blocks %}
+        <article class="gc-card" {{ block.shopify_attributes }} data-gc-card>
+          {% if block.settings.icon_img != blank or block.settings.icon_emoji != blank %}
+            <div class="gc-icon">
+              {% if block.settings.icon_img != blank %}
+                <img src="{{ block.settings.icon_img | image_url: width: 96 }}" alt="" loading="lazy">
+              {% else %}
+                <span class="gc-emoji" style="font-size: {{ section.settings.icon_size }}px;">{{ block.settings.icon_emoji }}</span>
+              {% endif %}
+            </div>
+          {% endif %}
+
+          {% if block.settings.title != blank %}
+            <h3 class="gc-card-title">{{ block.settings.title }}</h3>
+          {% endif %}
+
+          {% if block.settings.text != blank %}
+            <p class="gc-card-text">{{ block.settings.text }}</p>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+
+    {%- comment -%} Mobile Dots (nur sichtbar < 900px) {%- endcomment -%}
+    {% if points_count > 1 %}
+      <div class="gc-dots" aria-hidden="false">
+        <div class="gc-dots-inner" role="tablist" aria-label="Garantie Punkte">
+          {% for block in section.blocks %}
+            <button
+              class="gc-dot"
+              type="button"
+              role="tab"
+              aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+              aria-label="Punkt {{ forloop.index }} von {{ points_count }}"
+              data-gc-dot="{{ forloop.index0 }}"
+            ></button>
+          {% endfor %}
+        </div>
+
+        {% if section.settings.mobile_swipe_hint %}
+          <div class="gc-swipe-hint" aria-hidden="true">{{ section.settings.mobile_swipe_hint_text }}</div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if section.settings.btn_label != blank and section.settings.btn_link != blank %}
+      <div class="gc-cta">
+        <a class="gc-btn" href="{{ section.settings.btn_link }}">{{ section.settings.btn_label }}</a>
+      </div>
+    {% endif %}
+
+    {% if section.settings.smallprint != blank %}
+      <p class="gc-small">{{ section.settings.smallprint }}</p>
+    {% endif %}
+
+    {%- comment -%} Foto-Spot UNTEN (zentriert) {%- endcomment -%}
+    {% if section.settings.photo_enable and section.settings.photo_image != blank and section.settings.photo_position == 'bottom' %}
+      <div class="gc-hero" style="margin-top: 24px;">
+        <div class="gc-hero-frame {{ section.settings.photo_shape }}">
+          <img src="{{ section.settings.photo_image | image_url: width: 1400 }}" alt="{{ section.settings.photo_alt | default: 'Team' }}" loading="lazy">
+        </div>
+        {% if section.settings.photo_caption != blank %}
+          <div class="gc-hero-caption" style="font-size: {{ section.settings.photo_caption_size }}px;">{{ section.settings.photo_caption }}</div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+  </div>
+
+  <style>
+    /* ===== Section Background – hell + subtiler „Rauch“-Schimmer ===== */
+    #garantie-clean.gc{
+      --bg: {{ section.settings.bg_color }};
+      --text: #0f0f16;
+      --muted: #5f6a86;
+      --accent: {{ section.settings.accent }};
+      --fillA: {{ section.settings.card_fill1 }};
+      --fillB: {{ section.settings.card_fill2 }};
+      --maxw: {{ section.settings.max_width }}px;
+
+      /* Mobile tuning */
+      --cardw: {{ section.settings.mobile_card_width }}; /* wird als vw genutzt */
+      --dot: 8px;
+
+      padding: clamp(28px, 6vw, 72px) 16px;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 600px at 50% -150px, rgba(201,155,249,0.35), transparent 60%),
+        radial-gradient(800px 400px at 50% 40%, rgba(118,199,246,0.18), transparent 60%),
+        var(--bg);
+    }
+    .gc-wrap{ max-width: var(--maxw); margin: 0 auto; }
+    .gc-title{
+      margin: 0 0 clamp(18px,3vw,28px);
+      font-weight: 900;
+      letter-spacing: .2px;
+      line-height: 1.1;
+      text-align:center;
+    }
+
+    /* ===== Foto-Spot ===== */
+    .gc-hero{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; }
+    .gc-hero-frame{
+      width: min(100%, {{ section.settings.photo_width }}px);
+      background: linear-gradient(135deg, rgba(201,155,249,.35), rgba(118,199,246,.35));
+      padding: 6px;
+      border-radius: 24px;
+      border: 1px solid rgba(255,255,255,.6);
+      box-shadow: 0 16px 48px rgba(24,16,63,.15);
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .gc-hero-frame img{ width: 100%; display:block; height:auto; border-radius: inherit; }
+    .gc-hero-frame.circle{ border-radius: 999px; aspect-ratio: 1/1; }
+    .gc-hero-frame.oval{ border-radius: 999px; aspect-ratio: 16/10; }
+    .gc-hero-caption{ color: var(--muted); opacity: .9; }
+
+    /* ===== Desktop Grid ===== */
+    .gc-grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: clamp(14px,3vw,24px);
+      margin-top: clamp(10px,2.5vw,22px);
+    }
+    @media (min-width: 900px){
+      .gc-grid{ grid-template-columns: repeat(var(--cols), minmax(0,1fr)); }
+      .gc-dots{ display:none !important; }
+    }
+
+    /* ===== Cards ===== */
+    .gc-card{
+      position: relative;
+      padding: clamp(18px,2.4vw,26px);
+      border-radius: 22px;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--fillA) 88%, white), color-mix(in srgb, var(--fillB) 88%, white));
+      box-shadow:
+        0 14px 30px rgba(24,16,63,.10),
+        0 2px 0 rgba(255,255,255,.8) inset;
+      border: 1px solid rgba(176,192,222,.55);
+      color: var(--text);
+    }
+    .gc-card::after{
+      content:""; position:absolute; inset:0;
+      border-radius: 22px;
+      box-shadow: 0 1px 0 rgba(255,255,255,.7) inset;
+      pointer-events:none;
+    }
+    .gc-icon{ margin-bottom: 6px; display:flex; justify-content:center; }
+    .gc-icon img{ width: {{ section.settings.icon_size }}px; height:auto; display:block; filter: drop-shadow(0 2px 6px rgba(0,0,0,.08)); }
+    .gc-emoji{ line-height: 1; }
+    .gc-card-title{ margin: 4px 0 8px; font-weight: 800; font-size: clamp(18px,2vw,22px); text-align: center; }
+    .gc-card-text{ margin: 0; color: var(--muted); text-align: center; }
+
+    /* ===== Mobile: PERFECT CENTERED Swipe Carousel ===== */
+    @media (max-width: 899px){
+      /* cardSize: echte Breite, damit Center-Padding korrekt berechnet wird */
+      #garantie-clean.gc{
+        --cardSize: clamp(280px, calc(var(--cardw) * 1vw), 430px);
+      }
+
+      .gc-grid{
+        display:flex;
+        overflow-x:auto;
+        overflow-y:visible;
+        -webkit-overflow-scrolling: touch;
+
+        scroll-snap-type: x mandatory;
+
+        /* Card immer im Zentrum */
+        padding-left: calc((100% - var(--cardSize)) / 2);
+        padding-right: calc((100% - var(--cardSize)) / 2);
+        scroll-padding-left: calc((100% - var(--cardSize)) / 2);
+        scroll-padding-right: calc((100% - var(--cardSize)) / 2);
+
+        gap: 14px;
+        margin-top: clamp(10px,2.5vw,22px);
+
+        scrollbar-width:none;
+      }
+      .gc-grid::-webkit-scrollbar{ display:none; }
+
+      .gc-card{
+        flex: 0 0 auto;
+        width: var(--cardSize);
+        scroll-snap-align: center;
+        scroll-snap-stop: always;
+      }
+
+      {% if section.settings.mobile_equal_height %}
+      .gc-grid{ align-items: stretch; }
+      .gc-card{ height: 100%; }
+      {% endif %}
+    }
+
+    /* ===== Dots + Hint ===== */
+    .gc-dots{
+      margin-top: 12px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap: 8px;
+    }
+    .gc-dots-inner{
+      display:flex;
+      gap: 10px;
+      align-items:center;
+      justify-content:center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.55);
+      border: 1px solid rgba(176,192,222,.45);
+      box-shadow: 0 10px 22px rgba(24,16,63,.06);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .gc-dot{
+      width: var(--dot);
+      height: var(--dot);
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      background: rgba(95,106,134,.28);
+      transition: transform .16s ease, background .16s ease, opacity .16s ease;
+      opacity: .9;
+    }
+    .gc-dot[aria-selected="true"]{
+      background: rgba(110,75,255,.85);
+      transform: scale(1.15);
+      opacity: 1;
+    }
+    .gc-swipe-hint{
+      font-size: 13px;
+      color: var(--muted);
+      opacity: .9;
+    }
+
+    /* ===== CTA Button ===== */
+    .gc-cta{ text-align: center; margin: clamp(16px,3vw,24px) 0 8px; }
+    .gc-btn{
+      display:inline-block; text-decoration:none; font-weight:800;
+      padding: 14px 28px; border-radius: 999px;
+      background: linear-gradient(135deg, #6e4bff, #4b77ff);
+      color: #fff; box-shadow: 0 18px 38px rgba(110,75,255,.28);
+      transition: transform .18s ease, filter .18s ease;
+    }
+    .gc-btn:hover{ filter: brightness(1.06); transform: translateY(-1px); }
+
+    /* ===== Kleingedruckt ===== */
+    .gc-small{ margin-top: 10px; color: var(--muted); text-align: center; font-size: 14px; }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce){
+      .gc-dot{ transition:none; }
+      .gc-btn{ transition:none; }
+    }
+  </style>
+
+  <script>
+    (function(){
+      var section = document.getElementById('garantie-clean');
+      if(!section) return;
+
+      var track = section.querySelector('.gc-grid');
+      if(!track) return;
+
+      var cards = Array.prototype.slice.call(section.querySelectorAll('[data-gc-card]'));
+      var dots = Array.prototype.slice.call(section.querySelectorAll('[data-gc-dot]'));
+
+      if(cards.length < 2 || dots.length < 2) return;
+
+      function isMobile(){
+        return window.matchMedia('(max-width: 899px)').matches;
+      }
+
+      function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+
+      function activeIndex(){
+        var center = track.scrollLeft + (track.clientWidth / 2);
+        var best = 0;
+        var bestDist = Infinity;
+
+        for(var i=0;i<cards.length;i++){
+          var cardCenter = cards[i].offsetLeft + (cards[i].clientWidth / 2);
+          var dist = Math.abs(cardCenter - center);
+          if(dist < bestDist){ bestDist = dist; best = i; }
+        }
+        return clamp(best, 0, cards.length-1);
+      }
+
+      function setActive(i){
+        for(var d=0; d<dots.length; d++){
+          dots[d].setAttribute('aria-selected', d === i ? 'true' : 'false');
+        }
+      }
+
+      function scrollToCard(i){
+        var el = cards[i];
+        if(!el) return;
+
+        var target = (el.offsetLeft + (el.clientWidth / 2)) - (track.clientWidth / 2);
+        track.scrollTo({ left: target, behavior: 'smooth' });
+      }
+
+      // Click dots -> scroll
+      dots.forEach(function(dot){
+        dot.addEventListener('click', function(){
+          if(!isMobile()) return;
+          var i = parseInt(dot.getAttribute('data-gc-dot'), 10);
+          if(isNaN(i)) return;
+          scrollToCard(i);
+        });
+      });
+
+      // Update active dot on scroll (throttled)
+      var ticking = false;
+      track.addEventListener('scroll', function(){
+        if(!isMobile()) return;
+        if(ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(function(){
+          setActive(activeIndex());
+          ticking = false;
+        });
+      }, { passive: true });
+
+      // Init
+      setActive(0);
+
+      window.addEventListener('resize', function(){
+        if(!isMobile()) return;
+        setActive(activeIndex());
+      });
+    })();
+  </script>
+
+  {% schema %}
+  {
+    "name": "Garantie Clean",
+    "settings": [
+      { "type": "text", "id": "heading", "label": "Überschrift", "default": "Unsere Garantie" },
+      { "type": "range", "id": "heading_size", "label": "Überschrift Größe (px)", "min": 24, "max": 72, "step": 1, "default": 56 },
+
+      /* Foto-Spot */
+      { "type": "checkbox", "id": "photo_enable", "label": "Foto anzeigen", "default": false },
+      { "type": "image_picker", "id": "photo_image", "label": "Foto" },
+      { "type": "select", "id": "photo_position", "label": "Foto-Position", "default": "top",
+        "options": [ { "value": "top", "label": "Oben" }, { "value": "bottom", "label": "Unten" } ] },
+      { "type": "select", "id": "photo_shape", "label": "Foto-Form", "default": "oval",
+        "options": [ { "value": "oval", "label": "Oval (16:10)" }, { "value": "circle", "label": "Kreis (1:1)" } ] },
+      { "type": "number", "id": "photo_width", "label": "Foto-Breite (px)", "default": 520, "info": "Empfohlen 400–900" },
+      { "type": "text", "id": "photo_alt", "label": "Alt-Text", "default": "Team" },
+      { "type": "text", "id": "photo_caption", "label": "Foto-Untertitel", "default": "Dein Musik-Team" },
+      { "type": "range", "id": "photo_caption_size", "label": "Untertitel Größe (px)", "min": 10, "max": 24, "step": 1, "default": 14 },
+
+      /* CTA & Kleingedruckt */
+      { "type": "text", "id": "btn_label", "label": "Button-Text", "default": "Beschwerde einreichen" },
+      { "type": "url", "id": "btn_link", "label": "Button-Link", "default": "/" },
+      { "type": "textarea", "id": "smallprint", "label": "Kleingedruckt", "default": "Bitte beschreibe dein Anliegen kurz & konkret (z. B. gewünschte Namen/Textstellen). Die Garantie gilt für die gebuchte Leistung und eine faire Nutzung. Rechtliche/Lizenz-Vorgaben bleiben vorbehalten." },
+
+      /* Grid & Icons */
+      { "type": "range", "id": "columns_desktop", "label": "Spalten (Desktop)", "min": 1, "max": 4, "step": 1, "default": 3 },
+      { "type": "range", "id": "icon_size", "label": "Icon-Größe (px)", "min": 16, "max": 96, "step": 1, "default": 28 },
+
+      /* Mobile Carousel */
+      { "type": "range", "id": "mobile_card_width", "label": "Mobile Card Breite (als vw)", "min": 72, "max": 95, "step": 1, "default": 86, "info": "86 = 86vw (wird automatisch zwischen 280–430px geklemmt)" },
+      { "type": "checkbox", "id": "mobile_equal_height", "label": "Mobile: gleiche Card-Höhen (weniger Springen)", "default": true },
+
+      { "type": "checkbox", "id": "mobile_swipe_hint", "label": "Hinweis „Wischen“ anzeigen (Mobile)", "default": true },
+      { "type": "text", "id": "mobile_swipe_hint_text", "label": "Hinweis-Text", "default": "Wischen für mehr →" },
+
+      /* Farben */
+      { "type": "color", "id": "bg_color", "label": "Hintergrundfarbe", "default": "#ffffff" },
+      { "type": "color", "id": "card_fill1", "label": "Card-Farbe A", "default": "#e9d8ff" },
+      { "type": "color", "id": "card_fill2", "label": "Card-Farbe B", "default": "#d6f0ff" },
+      { "type": "color", "id": "accent", "label": "Akzent (Button)", "default": "#6e4bff" },
+
+      { "type": "number", "id": "max_width", "label": "Max. Breite (px)", "default": 1200 }
+    ],
+    "blocks": [
+      {
+        "type": "point",
+        "name": "Punkt",
+        "settings": [
+          { "type": "image_picker", "id": "icon_img", "label": "Icon (Bild)" },
+          { "type": "text", "id": "icon_emoji", "label": "Icon (Emoji, Fallback)", "default": "🔍" },
+          { "type": "text", "id": "title", "label": "Titel", "default": "Double-Check" },
+          { "type": "textarea", "id": "text", "label": "Text", "default": "Jeder Song wird zweifach geprüft – Produktion & unabhängige Endkontrolle." }
+        ]
+      }
+    ],
+    "presets": [
+      { "name": "Garantie Clean", "blocks": [ { "type": "point" }, { "type": "point" }, { "type": "point" } ] }
+    ]
+  }
+  {% endschema %}
+</section>

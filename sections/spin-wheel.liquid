@@ -1,0 +1,140 @@
+<section class="ba-wheel">
+  <h2 class="ba-title">Ihr persönlicher Signature-Klingelton</h2>
+  <p class="ba-sub">Drehen Sie das Rad und sichern Sie sich einen exklusiven Preis.</p>
+
+  <div class="ba-stage">
+    <div class="ba-pointer"></div>
+    <canvas id="wheelCanvas" width="360" height="360"></canvas>
+  </div>
+
+  <button id="spinBtn">Drehen</button>
+  <p id="resultText"></p>
+</section>
+
+<style>
+  .ba-wheel {
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 24px;
+    text-align: center;
+    background: #0b0c0e;
+    color: #f3f3f3;
+  }
+  .ba-title { font-size: 24px; margin-bottom: 6px; }
+  .ba-sub { font-size: 14px; opacity: .8; margin-bottom: 18px; }
+
+  .ba-stage {
+    position: relative;
+    width: 360px;
+    height: 360px;
+    margin: 0 auto 14px;
+  }
+  .ba-pointer {
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 12px solid transparent;
+    border-right: 12px solid transparent;
+    border-bottom: 22px solid #c9b37a;
+  }
+
+  button {
+    padding: 12px 18px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,.15);
+    background: #111318;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+  }
+</style>
+
+<script>
+(() => {
+  const canvas = document.getElementById("wheelCanvas");
+  const ctx = canvas.getContext("2d");
+  const btn = document.getElementById("spinBtn");
+  const result = document.getElementById("resultText");
+
+  const segments = [
+    "18 €",
+    "12,96 €",
+    "6,40 €"
+  ];
+
+  const cx = 180, cy = 180, r = 170;
+  let angle = 0;
+  let spinning = false;
+
+  function draw() {
+    ctx.clearRect(0,0,360,360);
+    const step = (Math.PI * 2) / segments.length;
+
+    for (let i = 0; i < segments.length; i++) {
+      const a0 = angle + i * step;
+      const a1 = a0 + step;
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, a0, a1);
+      ctx.closePath();
+      ctx.fillStyle = i % 2 ? "#1a1d23" : "#111318";
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(a0 + step / 2);
+      ctx.fillStyle = "#f3f3f3";
+      ctx.textAlign = "right";
+      ctx.font = "16px system-ui";
+      ctx.fillText(segments[i], r - 16, 6);
+      ctx.restore();
+    }
+  }
+
+  function spin() {
+    if (spinning) return;
+    spinning = true;
+    result.textContent = "";
+
+    const start = performance.now();
+    const duration = 3800;
+    const startAngle = angle;
+    const extra = Math.PI * 2 * (6 + Math.random() * 2);
+
+    function ease(t) {
+      return t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2;
+    }
+
+    function frame(now) {
+      const t = Math.min(1, (now - start) / duration);
+      angle = startAngle + extra * ease(t);
+      draw();
+
+      if (t < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        const index = Math.floor(((Math.PI*1.5 - angle) % (Math.PI*2)) / (Math.PI*2/segments.length));
+        result.textContent = "Ergebnis: " + segments[(index+segments.length)%segments.length];
+        spinning = false;
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  draw();
+  btn.addEventListener("click", spin);
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Spin Wheel – Basis",
+  "presets": [
+    { "name": "Spin Wheel – Basis" }
+  ]
+}
+{% endschema %}
